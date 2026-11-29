@@ -1,114 +1,423 @@
 <!DOCTYPE html>
-<html lang="en">
-
-<head style="color: #AAAA;">
-
+<html lang="es">
+<head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <meta name="keywords" content="">
+    <meta name="description" content="Guía completa sobre el Paradigma de Programación Reactiva: fundamentos, operadores, diagramas de mármol, casos prácticos y aplicaciones industriales.">
+    <meta name="author" content="Universidad Nacional de Colombia">
+    <meta name="keywords" content="Programación Reactiva, ReactiveX, RxJS, RxPY, RxJava, Spring WebFlux, Backpressure, Signals">
 
     <title>Programación Reactiva</title>
 
-    <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
+    <!-- Bootstrap 3 & FontAwesome CDN para garantizar visualización idéntica y autocontenida -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <!-- Highlight.js para resaltado de sintaxis -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
 
-    <link rel="stylesheet" type="text/css" href="fonts/font-awesome-4.3.0/css/font-awesome.min.css">
-    <link rel="stylesheet" type="text/css" href="css/stroke.css">
-    <link rel="stylesheet" type="text/css" href="css/bootstrap.css">
-    <link rel="stylesheet" type="text/css" href="css/animate.css">
-    <link rel="stylesheet" type="text/css" href="css/prettyPhoto.css">
-    <link rel="stylesheet" type="text/css" href="css/style.css">
+    <style>
+        :root {
+            --bg-body: #ffffff;
+            --bg-sidebar: #f8fafc;
+            --bg-card: #f8fafc;
+            --bg-hero: #f1f5f9;
+            --text-main: #334155;
+            --text-heading: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-primary: #0284c7;
+            --accent-secondary: #7c3aed;
+            --accent-green: #059669;
+            --accent-coral: #e11d48;
+            --link-color: #0284c7;
+        }
 
-    <link rel="stylesheet" type="text/css" href="js/syntax-highlighter/styles/shCore.css" media="all">
-    <link rel="stylesheet" type="text/css" href="js/syntax-highlighter/styles/shThemeRDark.css" media="all">
+        html.dark {
+            --bg-body: #0f172a;
+            --bg-sidebar: #1e293b;
+            --bg-card: #1e293b;
+            --bg-hero: #1e293b;
+            --text-main: #cbd5e1;
+            --text-heading: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --accent-primary: #38bdf8;
+            --accent-secondary: #a78bfa;
+            --accent-green: #34d399;
+            --accent-coral: #fb7185;
+            --link-color: #38bdf8;
+        }
 
-    <link rel="stylesheet" type="text/css" href="css/custom.css">
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            font-size: 15px;
+            line-height: 1.7;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
 
-    <link rel="stylesheet"
-          href="//cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.0.1/build/styles/default.min.css">
+        h1, h2, h3, h4, h5, h6, .dark-text {
+            color: var(--text-heading);
+            font-weight: 700;
+        }
 
+        a {
+            color: var(--link-color);
+        }
+
+        hr {
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Botón Flotante Modo Oscuro / Claro */
+        #mode {
+            position: fixed;
+            top: 20px;
+            right: 22px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            color: var(--text-heading);
+            transition: transform 0.2s ease;
+        }
+
+        #mode:hover {
+            transform: scale(1.08);
+        }
+
+        #mode svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        html:not(.dark) #mode .dark { display: none; }
+        html.dark #mode .light { display: none; }
+
+        /* Botón Volver Arriba */
+        #myBtn {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 999;
+            border: none;
+            outline: none;
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            cursor: pointer;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+        }
+
+        /* Cabecera Principal */
+        .docs-heading {
+            padding-top: 40px;
+            padding-bottom: 10px;
+        }
+
+        .big-title {
+            background: var(--bg-hero);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 36px 24px;
+        }
+
+        .big-title h1 {
+            font-size: 36px;
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .big-title .lead {
+            color: var(--text-muted);
+            font-size: 17px;
+            margin-bottom: 0;
+        }
+
+        /* Barra Lateral de Navegación (Estilo Docs) */
+        .docs-sidebar {
+            background: var(--bg-sidebar);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 10px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .docs-sidebar.affix {
+            top: 20px;
+            width: 262px;
+        }
+
+        @media (max-width: 991px) {
+            .docs-sidebar.affix {
+                position: static;
+                width: 100%;
+                margin-bottom: 25px;
+            }
+        }
+
+        .docs-sidebar .nav > li > a {
+            color: var(--text-main);
+            padding: 6px 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            border-radius: 5px;
+        }
+
+        .docs-sidebar .nav > li > a:hover,
+        .docs-sidebar .nav > li > a:focus {
+            background-color: rgba(2, 132, 199, 0.12);
+            color: var(--accent-primary);
+        }
+
+        .docs-sidebar .nav .nav > li > a {
+            padding-left: 24px;
+            font-size: 12.5px;
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        /* Secciones de Contenido */
+        .section {
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        .img-thumbnail {
+            background-color: var(--bg-card);
+            border-color: var(--border-color);
+            max-width: 650px;
+            width: 100%;
+            height: auto;
+            display: block;
+            margin: 18px auto;
+        }
+
+        .svg-diagram-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .svg-diagram-box svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .svg-diagram-box figcaption {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Tarjetas y Cajas Destacadas */
+        .rx-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 6px;
+            padding: 18px 20px;
+            margin: 18px 0;
+        }
+
+        .rx-card.purple { border-left-color: var(--accent-secondary); }
+        .rx-card.green { border-left-color: var(--accent-green); }
+        .rx-card.coral { border-left-color: var(--accent-coral); }
+
+        .intro2 {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-secondary);
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .rx-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border-radius: 4px;
+            background: rgba(2, 132, 199, 0.15);
+            color: var(--accent-primary);
+            margin-right: 6px;
+        }
+
+        .rx-badge.warn {
+            background: rgba(225, 29, 72, 0.15);
+            color: var(--accent-coral);
+        }
+
+        /* Tablas Técnicas */
+        .rx-table th {
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+            border-color: var(--border-color) !important;
+        }
+
+        .rx-table td {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            border-color: var(--border-color) !important;
+        }
+
+        /* Simulador Interactivo de Diagrama de Mármol */
+        .marble-simulator {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #334155;
+        }
+
+        .marble-lane {
+            display: flex;
+            align-items: center;
+            background: #1e293b;
+            border: 1px dashed #475569;
+            border-radius: 6px;
+            padding: 10px 14px;
+            min-height: 52px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            gap: 10px;
+        }
+
+        .marble-ball {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 13px;
+            flex-shrink: 0;
+            animation: marblePop 0.25s ease;
+        }
+
+        .marble-ball.in { background: #38bdf8; color: #0f172a; }
+        .marble-ball.out { background: #2dd4bf; color: #0f172a; }
+        .marble-ball.err { background: #fb7185; color: #0f172a; border-radius: 4px; }
+        .marble-ball.done { background: #a78bfa; width: 6px; height: 30px; border-radius: 2px; }
+
+        @keyframes marblePop {
+            from { transform: scale(0.4); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .live-search-log {
+            background: #0b1120;
+            color: #cbd5e1;
+            font-family: monospace;
+            font-size: 12.5px;
+            padding: 12px;
+            border-radius: 6px;
+            height: 150px;
+            overflow-y: auto;
+            margin-top: 10px;
+            border: 1px solid #334155;
+        }
+
+        pre {
+            border-radius: 6px;
+            border: 1px solid #334155;
+            padding: 0;
+            background: #282c34;
+        }
+
+        code {
+            color: var(--accent-coral);
+            background-color: rgba(148, 163, 184, 0.15);
+        }
+
+        pre code {
+            background-color: transparent;
+        }
+    </style>
 </head>
 
 <body>
-<button onclick="topFunction()" id="myBtn" title="Go to top"><i class="fa fa-chevron-up" aria-hidden="true"></i></button>
+<button onclick="topFunction()" id="myBtn" title="Volver arriba"><i class="fa fa-chevron-up" aria-hidden="true"></i></button>
 
-<script>
-    var mybutton = document.getElementById("myBtn");
-    window.onscroll = function() {scrollFunction()};
-    function scrollFunction() {
-        if (document.body.scrollTop > 1000 || document.documentElement.scrollTop > 1000) {
-            mybutton.style.display = "block";
-        } else {
-            mybutton.style.display = "none";
-        }
-    }
-    function topFunction() {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
-        document.documentElement.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        document.querySelector('#mode').addEventListener('click',()=>{
-            document.querySelector('html').classList.toggle('dark');
-        })
-    });
-
-
-</script>
+<div id="mode" title="Cambiar tema Claro / Oscuro">
+    <div class="dark">
+        <svg aria-hidden="true" viewBox="0 0 512 512">
+            <title>Modo Claro</title>
+            <path fill="currentColor" d="M256 160c-52.9 0-96 43.1-96 96s43.1 96 96 96 96-43.1 96-96-43.1-96-96-96zm246.4 80.5l-94.7-47.3 33.5-100.4c4.5-13.6-8.4-26.5-21.9-21.9l-100.4 33.5-47.4-94.8c-6.4-12.8-24.6-12.8-31 0l-47.3 94.7L92.7 70.8c-13.6-4.5-26.5 8.4-21.9 21.9l33.5 100.4-94.7 47.4c-12.8 6.4-12.8 24.6 0 31l94.7 47.3-33.5 100.5c-4.5 13.6 8.4 26.5 21.9 21.9l100.4-33.5 47.3 94.7c6.4 12.8 24.6 12.8 31 0l47.3-94.7 100.4 33.5c13.6 4.5 26.5-8.4 21.9-21.9l-33.5-100.4 94.7-47.3c13-6.5 13-24.7.2-31.1zm-155.9 106c-49.9 49.9-131.1 49.9-181 0-49.9-49.9-49.9-131.1 0-181 49.9-49.9 131.1-49.9 181 0 49.9 49.9 49.9 131.1 0 181z"></path>
+        </svg>
+    </div>
+    <div class="light">
+        <svg aria-hidden="true" viewBox="0 0 512 512">
+            <title>Modo Oscuro</title>
+            <path fill="currentColor" d="M283.211 512c78.962 0 151.079-35.925 198.857-94.792 7.068-8.708-.639-21.43-11.562-19.35-124.203 23.654-238.262-71.576-238.262-196.954 0-72.222 38.662-138.635 101.498-174.394 9.686-5.512 7.25-20.197-3.756-22.23A258.156 258.156 0 0 0 283.211 0c-141.309 0-256 114.511-256 256 0 141.309 114.511 256 256 256z"></path>
+        </svg>
+    </div>
+</div>
 
 <div id="wrapper">
-
-    <div id="mode" >
-        <div class="dark">
-            <svg aria-hidden="true" viewBox="0 0 512 512">
-                <title>lightmode</title>
-                <path fill="currentColor" d="M256 160c-52.9 0-96 43.1-96 96s43.1 96 96 96 96-43.1 96-96-43.1-96-96-96zm246.4 80.5l-94.7-47.3 33.5-100.4c4.5-13.6-8.4-26.5-21.9-21.9l-100.4 33.5-47.4-94.8c-6.4-12.8-24.6-12.8-31 0l-47.3 94.7L92.7 70.8c-13.6-4.5-26.5 8.4-21.9 21.9l33.5 100.4-94.7 47.4c-12.8 6.4-12.8 24.6 0 31l94.7 47.3-33.5 100.5c-4.5 13.6 8.4 26.5 21.9 21.9l100.4-33.5 47.3 94.7c6.4 12.8 24.6 12.8 31 0l47.3-94.7 100.4 33.5c13.6 4.5 26.5-8.4 21.9-21.9l-33.5-100.4 94.7-47.3c13-6.5 13-24.7.2-31.1zm-155.9 106c-49.9 49.9-131.1 49.9-181 0-49.9-49.9-49.9-131.1 0-181 49.9-49.9 131.1-49.9 181 0 49.9 49.9 49.9 131.1 0 181z"></path>
-            </svg>
-        </div>
-        <div class="light">
-            <svg aria-hidden="true" viewBox="0 0 512 512">
-                <title>darkmode</title>
-                <path fill="currentColor" d="M283.211 512c78.962 0 151.079-35.925 198.857-94.792 7.068-8.708-.639-21.43-11.562-19.35-124.203 23.654-238.262-71.576-238.262-196.954 0-72.222 38.662-138.635 101.498-174.394 9.686-5.512 7.25-20.197-3.756-22.23A258.156 258.156 0 0 0 283.211 0c-141.309 0-256 114.511-256 256 0 141.309 114.511 256 256 256z"></path>
-            </svg>
-        </div>
-    </div>
-
     <div class="container">
 
         <section id="top" class="section docs-heading">
-
             <div class="row">
                 <div class="col-md-12">
                     <div class="big-title text-center">
                         <h1>Programación Reactiva</h1>
+                        <p class="lead">Fundamentos Teóricos, Flujos Asíncronos, Operadores, Arquitectura y Aplicaciones Industriales</p>
                     </div>
-                    <!-- end title -->
                 </div>
-                <!-- end 12 -->
             </div>
-            <!-- end row -->
-
             <hr>
-
         </section>
-        <!-- end section -->
 
         <div class="row">
 
+            <!-- Menú Lateral Fijo -->
             <div class="col-md-3">
-                <nav class="docs-sidebar" data-spy="affix" data-offset-top="300" data-offset-bottom="200" role="navigation">
+                <nav class="docs-sidebar" data-spy="affix" data-offset-top="240" data-offset-bottom="150" role="navigation">
                     <ul class="nav">
-                        <li><a href="#line1">Introducción</a></li>
-                        <li><a href="#line3">Características </a></li>
-                        <li><a href="#line4">Patrón de Diseño <i>Observer</i> </a></li>
-                        <li><a href="#line5">Ventajas </a></li>
-                        <li><a href="#line6">Desventajas </a></li>
+                        <li><a href="#line1">Introducción</a>
+                            <ul class="nav">
+                                <li><a href="#line1_comparativa">Comparativa de Paradigmas</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="#line3">Características</a>
+                            <ul class="nav">
+                                <li><a href="#line3_cold_hot">Cold vs. Hot Observables</a></li>
+                                <li><a href="#line3_lifecycle">Ciclo de Vida y Memoria</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="#line4">Patrón de Diseño <i>Observer</i></a></li>
+                        <li><a href="#line5">Ventajas</a></li>
+                        <li><a href="#line6">Desventajas</a></li>
                         <li><a href="#lineB1">Evolución del paradigma</a></li>
-                        <li><a href="#lineB2">El término "Reactive"</a></li>
-                        <li><a href="#line7">
-                            Programación</a></li>
+                        <li><a href="#lineB2">El término "Reactive"</a>
+                            <ul class="nav">
+                                <li><a href="#lineB2_marbles">Diagramas de Mármol</a></li>
+                                <li><a href="#lineB2_higher_order">Operadores Orden Superior</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="#line7">Programación</a></li>
                         <li><a href="#line8">Ejemplos</a>
                             <ul class="nav">
                                 <li><a href="#line8_1">RxPY</a></li>
@@ -119,25 +428,29 @@
                                 <li><a href="#line8_6">Chat</a></li>
                                 <li><a href="#line8_7">RxViz</a></li>
                                 <li><a href="#line8_8">Svelte</a></li>
+                                <li><a href="#line8_9">Casos Prácticos Avanzados</a></li>
                             </ul>
                         </li>
-                        <li><a href="#line9">Aplicaciones</a></li>
+                        <li><a href="#line9">Aplicaciones</a>
+                            <ul class="nav">
+                                <li><a href="#line9_signals">Reactividad Moderna (Signals)</a></li>
+                            </ul>
+                        </li>
                         <li><a href="#line10">Referencias</a></li>
                     </ul>
-                </nav >
+                </nav>
             </div>
+
+            <!-- Contenido Principal -->
             <div class="col-md-9">
 
-
-                <section id="line1" class="section" style="padding: 0px;">
-
+                <!-- SECCIÓN 1: INTRODUCCIÓN -->
+                <section id="line1" class="section" style="padding-top: 0px;">
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Introducción <hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <div class="row">
                         <div class="col-md-12">
@@ -148,103 +461,210 @@
                             <p>La motivación detrás de este nuevo paradigma procede de la necesidad de responder a las limitaciones de escalado presentes en los modelos de desarrollo actuales, que se caracterizan por su desaprovechamiento del uso de la CPU debido al I/O,
                                 el sobreuso de memoria (enormes thread pools) y la ineficiencia de las interacciones bloqueantes.</p>
 
-                            <img src="images/Observer.svg" alt="" class="img-responsive img-thumbnail">
-                            <p> Para el año 2018, la programación reactiva y la programación basada en eventos
-                                no eran paradigmas de programación, como la programación imperativa u orientada a objetos, sino que
-                                eran ortogonales a ellos. La programación dirigida por eventos se implementa dentro de un paradigma
-                                paradigma existente. Por lo tanto, se puede utilizar la programación orientada a eventos con un lenguaje orientado a objetos o
-                                un lenguaje funcional. La programación reactiva es un caso específico de la programación de eventos que con el paso de los años ha ido ganando importancia. Esto se puede ver en la siguiente figura:</p>
-                            <div class="text-center">
-                                <img class="img-responsive img-thumbnail" src="images/diagrama de paradigmas.PNG" alt="">
+                            <div class="rx-card">
+                                <h4><i class="fa fa-table"></i> Analogía Intuitiva: La Hoja de Cálculo</h4>
+                                <p style="margin-bottom: 0;">
+                                    En la programación imperativa tradicional, si declaramos <code>c = a + b</code> con <code>a = 10</code> y <code>b = 20</code>, <code>c</code> obtiene el valor <code>30</code>. Si posteriormente cambiamos <code>a = 50</code>, <code>c</code> conserva el valor obsoleto <code>30</code> hasta que se vuelva a ejecutar la instrucción. En contraste, la programación reactiva funciona como una <strong>celda de Excel</strong> (<code>C1 = A1 + B1</code>): al modificar <code>A1</code>, <code>C1</code> se actualiza automáticamente, propagando el cambio a lo largo de todo el grafo de dependencias.
+                                </p>
                             </div>
 
+                            <div class="text-center">
+                                <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/Observer.svg" alt="Diagrama Observer" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            </div>
+
+                            <p>Para el año 2018, la programación reactiva y la programación basada en eventos no eran paradigmas de programación, como la programación imperativa u orientada a objetos, sino que eran ortogonales a ellos. La programación dirigida por eventos se implementa dentro de un paradigma existente. Por lo tanto, se puede utilizar la programación orientada a eventos con un lenguaje orientado a objetos o un lenguaje funcional. La programación reactiva es un caso específico de la programación de eventos que con el paso de los años ha ido ganando importancia. Esto se puede ver en la siguiente figura:</p>
+
+                            <div class="text-center">
+                                <img class="img-responsive img-thumbnail" src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/diagrama de paradigmas.PNG" alt="Diagrama de paradigmas" onerror="this.style.display='none'">
+                            </div>
+
+                            <hr>
+                            <h3 id="line1_comparativa" class="dark-text">Matriz Comparativa de Paradigmas</h3>
+                            <p>Para comprender con precisión qué aporta la programación reactiva frente a los enfoques clásicos, la siguiente tabla contrasta su modelo de ejecución frente a la programación imperativa y la programación orientada a eventos tradicional:</p>
+
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped rx-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Dimensión</th>
+                                            <th>Imperativo / Estructurado</th>
+                                            <th>Orientado a Eventos Clásico</th>
+                                            <th>Programación Reactiva</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Control de Flujo</strong></td>
+                                            <td><strong>Pull:</strong> El consumidor solicita datos y detiene el hilo hasta recibirlos.</td>
+                                            <td><strong>Push:</strong> Callbacks individuales disparados por acciones puntuales.</td>
+                                            <td><strong>Push + Pull (Backpressure):</strong> Streams continuos tipados con control de demanda.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Manejo Temporal</strong></td>
+                                            <td>Síncrono / Bloqueante paso a paso.</td>
+                                            <td>Asíncrono fragmentado (propenso al <em>Callback Hell</em>).</td>
+                                            <td>Asíncrono declarativo, componible y cancelable en el tiempo.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Propagación de Cambios</strong></td>
+                                            <td>Manual mediante reasignaciones explícitas.</td>
+                                            <td>Disparadores puntuales desacoplados sin estado continuo.</td>
+                                            <td>Automática a través de tuberías y grafos de dependencias.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Composición y Errores</strong></td>
+                                            <td>Secuencial (<code>for</code>, <code>while</code>, bloques <code>try/catch</code>).</td>
+                                            <td>Difícil de encadenar múltiples eventos simultáneos.</td>
+                                            <td>Operadores funcionales puros (<code>map</code>, <code>merge</code>, <code>retry</code>) con manejo unificado de errores.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
-
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN 3: CARACTERÍSTICAS -->
                 <section id="line3" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Características<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <h4>Actores</h4>
-
                     <p><b>Flujo de datos:</b> Son datos que se van modificando cada cierto tiempo, y que puede tener interés observar en tiempo real. A diferencia de los procesos por lotes, donde los datos se recopilan y procesan en bloques, el data streaming permite la ingestión y procesamiento continuo de datos a medida que estos se generan.</p>
                     <p><b>Observable:</b> Un componente que puede ser observado, y que se encargará de informar cuando ese flujo de datos se modifique.</p>
-                    <p><b>Observador:</b> Es el elemento que observa esas modificaciones. Cuando el dato se modifica, se notifica al componente que lo está utilizando.
-                        Normalmente este observer necesita suscribirse cuando quiere empezar a recibir datos, y desuscribirse cuando ya no le interesan más esos datos.
-                    </p>
-                    <p><b>Dispatchers:</b> En cada framework de programación reactiva se llaman de una forma distinta, pero básicamente son un conjunto de hilos donde se van a ejecutar las operaciones, y unas reglas que optimizan su uso para ser lo más eficientes posibles.</p>
+                    <p><b>Observador:</b> Es el elemento que observa esas modificaciones. Cuando el dato se modifica, se notifica al componente que lo está utilizando. Normalmente este observer necesita suscribirse cuando quiere empezar a recibir datos, y desuscribirse cuando ya no le interesan más esos datos.</p>
+                    <p><b>Dispatchers (o Schedulers):</b> En cada framework de programación reactiva se llaman de una forma distinta, pero básicamente son un conjunto de hilos donde se van a ejecutar las operaciones, y unas reglas que optimizan su uso para ser lo más eficientes posibles.</p>
                     <p><b>Operadores:</b> Son funciones que se aplican a streams de datos haciendo uso de la programación funcional. Implementan soluciones a problemas comunes en el procesamiento de streams como agregar, filtrar, mapear. Existen montones de operadores que nos permiten modificar y combinar flujos de datos, y conocerlos todos es muy complicado. Dependen de las librerías.</p>
 
                     <hr>
 
-                    <h4>Manejo de flujos de datos</h4>
+                    <h4 id="line3_cold_hot">Cold Observables vs. Hot Observables</h4>
+                    <p>Un concepto fundamental en el diseño de flujos reactivos es comprender cuándo comienza a ejecutarse el productor de datos y si la emisión se comparte entre múltiples consumidores:</p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="rx-card">
+                                <h5><span class="rx-badge">COLD</span> Cold Observable (Bajo Demanda)</h5>
+                                <p>Es perezoso (<em>lazy</em>): <strong>no emite ningún dato hasta que exista al menos un suscriptor</strong>. Cada nuevo suscriptor inicia una ejecución independiente del flujo desde el principio.</p>
+                                <p style="margin-bottom:0;"><strong>Ejemplos típicos:</strong> Peticiones HTTP (<code>fetch</code> / <code>WebClient</code>), lectura de archivos o consultas a bases de datos.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="rx-card coral">
+                                <h5><span class="rx-badge warn">HOT</span> Hot Observable (Emisión en Vivo)</h5>
+                                <p>Emite eventos de forma continua <strong>independientemente de si existen suscriptores activos</strong>. Todos los suscriptores reciben simultáneamente los mismos eventos en tiempo real (<em>multicast</em>).</p>
+                                <p style="margin-bottom:0;"><strong>Ejemplos típicos:</strong> Clics del ratón, lecturas de sensores IoT, precios de bolsa o mensajes por WebSockets.</p>
+                            </div>
+                        </div>
+                    </div>
 
+
+                    <figure class="svg-diagram-box">
+                        <svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+                            <!-- COLD -->
+                            <rect x="10" y="10" width="355" height="200" rx="8" fill="none" stroke="var(--accent-primary)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <text x="187" y="34" text-anchor="middle" fill="var(--accent-primary)" font-size="14" font-weight="700">COLD OBSERVABLE (Unicast)</text>
+
+                            <rect x="26" y="62" width="84" height="36" rx="6" fill="var(--accent-primary)"/>
+                            <text x="68" y="85" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Productor</text>
+                            <line x1="110" y1="80" x2="265" y2="80" stroke="var(--text-muted)" stroke-width="2"/>
+                            <circle cx="150" cy="80" r="11" fill="var(--accent-primary)"/><text x="150" y="84" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+                            <circle cx="190" cy="80" r="11" fill="var(--accent-primary)"/><text x="190" y="84" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text>
+                            <circle cx="230" cy="80" r="11" fill="var(--accent-primary)"/><text x="230" y="84" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text>
+                            <rect x="270" y="64" width="78" height="32" rx="6" fill="var(--bg-body)" stroke="var(--accent-primary)" stroke-width="1.5"/>
+                            <text x="309" y="84" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="700">Sub A</text>
+
+                            <rect x="26" y="132" width="84" height="36" rx="6" fill="var(--accent-primary)"/>
+                            <text x="68" y="155" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Productor</text>
+                            <line x1="110" y1="150" x2="265" y2="150" stroke="var(--text-muted)" stroke-width="2"/>
+                            <circle cx="150" cy="150" r="11" fill="var(--accent-primary)"/><text x="150" y="154" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+                            <circle cx="190" cy="150" r="11" fill="var(--accent-primary)"/><text x="190" y="154" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text>
+                            <circle cx="230" cy="150" r="11" fill="var(--accent-primary)"/><text x="230" y="154" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text>
+                            <rect x="270" y="134" width="78" height="32" rx="6" fill="var(--bg-body)" stroke="var(--accent-primary)" stroke-width="1.5"/>
+                            <text x="309" y="154" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="700">Sub B</text>
+                            <text x="187" y="196" text-anchor="middle" fill="var(--text-muted)" font-size="11">Cada suscriptor inicia su propio flujo desde cero</text>
+
+                            <!-- HOT -->
+                            <rect x="395" y="10" width="355" height="200" rx="8" fill="none" stroke="var(--accent-coral)" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <text x="572" y="34" text-anchor="middle" fill="var(--accent-coral)" font-size="14" font-weight="700">HOT OBSERVABLE (Multicast)</text>
+
+                            <rect x="410" y="96" width="84" height="38" rx="6" fill="var(--accent-coral)"/>
+                            <text x="452" y="119" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">En Vivo</text>
+                            <line x1="494" y1="115" x2="645" y2="115" stroke="var(--text-muted)" stroke-width="2"/>
+                            <circle cx="525" cy="115" r="11" fill="var(--accent-coral)"/><text x="525" y="119" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">1</text>
+                            <circle cx="562" cy="115" r="11" fill="var(--accent-coral)"/><text x="562" y="119" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">2</text>
+                            <circle cx="599" cy="115" r="11" fill="var(--accent-coral)"/><text x="599" y="119" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">3</text>
+                            <circle cx="636" cy="115" r="11" fill="var(--accent-coral)"/><text x="636" y="119" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">4</text>
+
+                            <path d="M 525 104 Q 550 75 655 75" fill="none" stroke="var(--accent-coral)" stroke-width="1.5"/>
+                            <rect x="658" y="59" width="78" height="32" rx="6" fill="var(--bg-body)" stroke="var(--accent-coral)" stroke-width="1.5"/>
+                            <text x="697" y="79" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="700">Sub A (1-4)</text>
+
+                            <path d="M 599 126 Q 618 155 655 155" fill="none" stroke="var(--accent-coral)" stroke-width="1.5"/>
+                            <rect x="658" y="139" width="78" height="32" rx="6" fill="var(--bg-body)" stroke="var(--accent-coral)" stroke-width="1.5"/>
+                            <text x="697" y="159" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="700">Sub B (3-4)</text>
+                            <text x="572" y="196" text-anchor="middle" fill="var(--text-muted)" font-size="11">Flujo compartido; quien llega tarde recibe desde ese punto</text>
+                        </svg>
+                        <figcaption>Comparación visual entre la ejecución independiente (Cold) y compartida en vivo (Hot).</figcaption>
+                    </figure>
+
+                    <hr>
+
+                    <h4 id="line3_lifecycle">Ciclo de Vida de una Suscripción y Gestión de Memoria</h4>
+                    <p>Todo flujo reactivo sigue un contrato estricto de tres señales emitidas desde el Observable hacia el Observer: <code>onNext(valor)</code> (0 a N veces), seguida opcionalmente por una única señal terminal: <code>onCompleted()</code> o <code>onError(error)</code>.</p>
+                    <div class="rx-card purple">
+                        <h5><i class="fa fa-recycle"></i> Prevención de Fugas de Memoria (Memory Leaks)</h5>
+                        <p>Cuando un componente se suscribe a un flujo infinito (por ejemplo, un <code>interval</code> o un evento de interfaz gráfica), la referencia entre el Observable y el Observer permanece viva en memoria. Si el componente se destruye sin cancelar el vínculo, se produce una <strong>fuga de memoria</strong>.</p>
+                        <ul style="margin-bottom:0;">
+                            <li><strong>Cancelación explícita:</strong> Invocar <code>subscription.unsubscribe()</code> (en RxJS) o <code>disposable.dispose()</code> (en RxJava/RxPY).</li>
+                            <li><strong>Cancelación declarativa:</strong> Utilizar operadores como <code>take(n)</code>, <code>takeUntil(destroy$)</code> o <code>first()</code> que cierran automáticamente la suscripción al cumplirse una condición.</li>
+                        </ul>
+                    </div>
+
+                    <hr>
+                    <h4>Manejo de flujos de datos</h4>
                     <p>Basado en datos que fluyen continuamente, los sistemas reactivos reaccionan a los datos ejecutando una serie de eventos.</p>
 
                     <hr>
-
                     <h4>Patrón de Diseño <i>Observer</i></h4>
-
                     <p>La programación reactiva sigue el patrón de diseño Observer; cuando hay un cambio de estado en un objeto, los otros objetos son notificados y actualizados acorde. Por lo tanto, en lugar de sondear eventos para los cambios, los eventos se realizan de forma asíncrona para que los observadores puedan procesarlos.</p>
 
                     <hr>
-
                     <h4>Uso eficiente de recursos</h4>
-
-                    <p>Utilizando E/S asíncrona, la idea es simple: disminuir el uso ineficiente de recursos usando recursos que de lo contrario estarían inactivos, ya que permanecen a la espera de actividad de E/S. </p>
+                    <p>Utilizando E/S asíncrona, la idea es simple: disminuir el uso ineficiente de recursos usando recursos que de lo contrario estarían inactivos, ya que permanecen a la espera de actividad de E/S.</p>
 
                     <hr>
-
                     <h4>Liberación del cliente</h4>
-
                     <p>Los nuevos datos se notifican a los clientes en vez de tener que solicitarlos, debido a que la E/S asíncrona invierte el diseño normal del procesamiento de E/S. Este enfoque libera al cliente para hacer otras cosas mientras espera nuevas notificaciones.</p>
 
                     <hr>
-
                     <h4>Demasiadas notificaciones</h4>
-
-                    <p>Existe el riesgo de que demasiadas notificaciones desborden al cliente. </p>
+                    <p>Existe el riesgo de que demasiadas notificaciones desborden al cliente.</p>
 
                     <hr>
-
                     <h4>Rechazar el trabajo que no se puede manejar</h4>
-
-                    <p>Un aspecto fundamental de control de flujo en sistemas distribuidos es que el cliente debe ser capaz de rechazar el trabajo que no puede manejar. En la programación reactiva, la capacidad del cliente para señalizar cuánto trabajo puede manejar se llama <b>contrapresión</b>. </p>
-
+                    <p>Un aspecto fundamental de control de flujo en sistemas distribuidos es que el cliente debe ser capaz de rechazar el trabajo que no puede manejar. En la programación reactiva, la capacidad del cliente para señalizar cuánto trabajo puede manejar se llama <b>contrapresión</b>.</p>
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN 4: PATRÓN DE DISEÑO OBSERVER -->
                 <section id="line4" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Patrón de Diseño <i>Observer</i><hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
-                    <p>En este patrón, tenemos un objeto Observable al que podemos suscribirnos, y cada vez que haya un cambio en su valor seremos informados. A esto se le conoce como Publicador-Suscriptor. </p>
+                    <p>En este patrón, tenemos un objeto Observable al que podemos suscribirnos, y cada vez que haya un cambio en su valor seremos informados. A esto se le conoce como Publicador-Suscriptor.</p>
                     <div class="text-center">
-                        <img class="img-responsive img-thumbnail" src="images/patroobserver.png" alt="">
+                        <img class="img-responsive img-thumbnail" src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/patroobserver.png" alt="Analogía Patrón Observer" onerror="this.style.display='none'">
                         <p>Analogía del patrón observador de la vida cotidiana: suscripción al boletín de un portal técnico</p>
                     </div>
 
-                    <h4> Finalidad </h4>
+                    <h4>Finalidad</h4>
+                    <p>El patrón Observer trabaja con dos tipos de actores: por un lado, el sujeto, es decir, el objeto cuyo estado quiere vigilarse a largo plazo. Por otro lado, están los objetos observadores, que han de ser informados de cualquier cambio en el sujeto. Sin el patrón Observer, los objetos observadores tendrían que solicitar al sujeto regularmente que les enviase actualizaciones acerca de su estado (status updates). Cada una de estas solicitudes conllevaría tiempo de computación y requeriría, además, ciertos recursos de hardware.</p>
 
-                    <p>El patrón Observer trabaja con dos tipos de actores: por un lado, el sujeto, es decir, el objeto cuyo estado quiere vigilarse a largo plazo. Por otro lado, están los objetos observadores, que han de ser informados de cualquier cambio en el sujeto.
-                        Sin el patrón Observer, los objetos observadores tendrían que solicitar al sujeto regularmente que les enviase actualizaciones acerca de su estado (status updates). Cada una de estas solicitudes conllevaría tiempo de computación y requeriría, además, ciertos recursos de hardware.</p>
                     <hr>
                     <h4>Funcionamiento y estructura</h4>
                     <ol type="1">
@@ -256,107 +676,74 @@
                         <li>El <b>Cliente</b> crea objetos tipo notificador y suscriptor por separado y después registra a los suscriptores para las actualizaciones del notificador.</li>
                     </ol>
                     <div class="text-center">
-                        <img class="img-responsive img-thumbnail" src="images/structure.png" alt="">
+                        <img class="img-responsive img-thumbnail" src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/structure.png" alt="Estructura Observer" onerror="this.style.display='none'">
                     </div>
-
-
                 </section>
-                <!-- end section -->
 
-
+                <!-- SECCIÓN 5: VENTAJAS -->
                 <section id="line5" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Ventajas<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <h4>Uso eficiente de recursos</h4>
-
                     <p>En la programación asíncrona clásica, un hilo que se ejecuta pasa la mayor parte de su tiempo esperando. El hilo que se ejecuta envía una petición, por ejemplo, a la base de datos, luego espera durante un periodo de tiempo la respuesta con los datos, cuando finalmente obtiene una respuesta, continúa trabajando y al finalizar vuelve a estar disponible para otra ejecución. Lo que hace que este recurso se esté usando de forma ineficiente.</p>
-
                     <p>En la programación reactiva cada hilo se centra en enviar la solicitud, y luego vuelve a estar disponible para otra ejecución. Cuando la respuesta llega, este mismo hilo, u otro, puede recoger y procesar la respuesta. En pocas palabras: trata de asegurarse de que todos los hilos estén siempre trabajando en algo, y no esperando.</p>
-
                     <p>La utilización eficiente de los recursos deriva en gastar menos dinero en servidores y centros de datos. La promesa de la programación reactiva es que se puede hacer más con menos. Específicamente se puede procesar cargas de trabajo más altas con menos hilos.</p>
 
                     <hr>
-
                     <h4>Mantenibilidad</h4>
-
-                    <p>La combinación de flujos con potentes operadores resuelve problemas complejos de una manera muy declarativa. El código parecerá conciso y directo; en lugar de ramificaciones verbales y lógica imperativa, se tienen combinaciones de operadores que facilitan hacerse una imagen mental del funcionamiento. Lo cuál, hace más sencillo que cualquier persona diferente al desarrollador original, pueda modificar o mejorar algún aspecto en el código más rápido.</p>
+                    <p>La combinación de flujos con potentes operadores resuelve problemas complejos de una manera muy declarativa. El código parecerá conciso y directo; en lugar de ramificaciones verbales y lógica imperativa, se tienen combinaciones de operadores que facilitan hacerse una imagen mental del funcionamiento. Lo cual, hace más sencillo que cualquier persona diferente al desarrollador original, pueda modificar o mejorar algún aspecto en el código más rápido.</p>
 
                     <hr>
-
                     <h4>Escalabilidad</h4>
-
                     <p>Usando programación reactiva se obtiene una implementación débilmente acoplada, que tiende a aislar los fallos y que tiene la capacidad de escalar horizontalmente y de forma rápida, permitiendo el manejo de grandes cantidades de eventos, que pueden ser millones o billones de eventos, muy útil para “Big Data”.</p>
 
                     <hr>
-
                     <h4>Facilidad en el manejo del backpressure</h4>
-
                     <p>Se pueden dar situaciones donde un Notificador genere más elementos de los que un Suscriptor puede consumir. Lo cual genera que el proceso de convertir esa entrada en salida se resista de alguna manera. En la mayoría de los casos esa resistencia es la velocidad de cálculo.</p>
-
                     <p>Para manejar estas situaciones en la programación reactiva se han establecido los siguientes mecanismos: Los suscriptores pueden indicar el número de datos que quieren o pueden procesar, de manera que el notificador nunca les enviará más de n cantidad de elementos. Los notificadores pueden aplicar diferentes operaciones como buffers o descartar algunos datos, para evitar saturar a los suscriptores lentos.</p>
-                    
-                    <p>Backpressure es una solución que implementa el modelo Pull o el patrón de diseño Iterador. Así, hoy día el patrón la programación reactiva implementa dos patrones de diseño : Observer e Iterador</p>
-                    
+                    <p>Backpressure es una solución que implementa el modelo Pull o el patrón de diseño Iterador. Así, hoy día la programación reactiva implementa dos patrones de diseño: Observer e Iterador.</p>
+
+                    <hr>
                     <h4>Implementación</h4>
-
                     <p>Lograr los comportamientos que se logran de forma fácil en el paradigma reactivo, resultan muy complicados y con el uso de artefactos complicados en otros paradigmas de programación.</p>
-
-                    <p>Esta facilidad de implementación se puede evidenciar por la relativa rapida acogida de los componentes reactivos en tecnologías de Front-End, interfaces de usuario y hasta gestores de carga y replicacion en entornos de Cloud.</p>
-                
+                    <p>Esta facilidad de implementación se puede evidenciar por la relativa rápida acogida de los componentes reactivos en tecnologías de Front-End, interfaces de usuario y hasta gestores de carga y replicación en entornos de Cloud.</p>
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN 6: DESVENTAJAS -->
                 <section id="line6" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Desventajas<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <h4>Mayor costo en memoria</h4>
-
                     <p>Este paradigma es más costoso en memoria, porque requiere mayor espacio en memoria para almacenar los flujos de datos (ya que se basa en flujos a lo largo del tiempo).</p>
 
                     <hr>
-
                     <h4>Curva de aprendizaje</h4>
-
                     <p>La curva de aprendizaje es grande para dominar la programación reactiva. No sólo se está expuesto a un ecosistema completamente nuevo con nuevas APIs, sino que también se necesita tiempo para procesar este paradigma diferente de programación con streams, que puede ser bastante diferente de un estilo de código de escritura tradicional (por ejemplo, en comparación con la programación imperativa). También puede que se necesite aprender de nuevas herramientas para las pruebas unitarias y dominar conceptos adicionales como los diagramas de mármol, que ayudan a modelar adecuadamente los flujos de datos. Además, hay una falta de recursos buenos y sencillos para aprender.</p>
 
                     <hr>
-
                     <h4>Depurar no es más fácil</h4>
-
                     <p>Del mismo modo que en la programación clásica donde nos podemos encontrar con un espagueti de funciones. En la programación reactiva también se puede encontrar un espagueti de flujos y no saber qué camino tomar. Con las funciones simples suele ser más sencillo hacer una depuración del código, dado que se componen secuencialmente. Con los flujos, puede que no sea tan sencillo porque no existe tal cosa como un flujo que invoca a otro flujo. En su lugar, se tiene un flujo que se conecta con otros flujos de maneras mixtas dependiendo de los operadores que los unen.</p>
 
                     <hr>
-
                     <h4>Acumulación de delay</h4>
-
                     <p>Los sistemas reactivos pueden acumular fácilmente retrasos debido a un número excesivo de procesos vinculados al flujo.</p>
-
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN B1: EVOLUCIÓN DEL PARADIGMA -->
                 <section id="lineB1" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Evolución del paradigma<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <p>
                         Los orígenes de la programación reactiva se remontan, probablemente, a la década de 1970,
@@ -366,28 +753,23 @@
                         Desde entonces, dicho paradigma ha evolucionado de manera significativa y, por este motivo,
                         las librerías que lo implementan pueden clasificarse en generaciones de acuerdo a su grado
                         de madurez, según la categorización propuesta por el autor
-                        <a href="https://hu.linkedin.com/in/david-karnok-725b3189">
-                            David Karnok</a> en el año 2016, la cual se describe a continuación:
+                        <a href="https://hu.linkedin.com/in/david-karnok-725b3189" target="_blank">David Karnok</a> en el año 2016, la cual se describe a continuación:
                     </p>
 
                     <hr>
-
                     <h4>Orígenes</h4>
                     <p>
-                        En las primeras aplicaciones de GUI, la interfaz se actualizaba solo después de una acción del usuario, 
-                        como hacer clic en un botón. El núcleo de la aplicación era un bucle de eventos que esperaba sincrónicamente la 
+                        En las primeras aplicaciones de GUI, la interfaz se actualizaba solo después de una acción del usuario,
+                        como hacer clic en un botón. El núcleo de la aplicación era un bucle de eventos que esperaba sincrónicamente la
                         entrada del usuario, lo que hacía que la aplicación se colgara si no había interacción.
                         <br><br>
-
-                        La solución es desacoplar el manejo de eventos de la actualización de la GUI, utilizando una cola de eventos 
-                        y un procesamiento paralelo. En este patrón productor-consumidor, un hilo maneja la entrada del usuario y coloca 
+                        La solución es desacoplar el manejo de eventos de la actualización de la GUI, utilizando una cola de eventos
+                        y un procesamiento paralelo. En este patrón productor-consumidor, un hilo maneja la entrada del usuario y coloca
                         eventos en la cola, mientras otro hilo consume estos eventos y actualiza la GUI.
-
                     </p>
+
                     <hr>
-
                     <h4>Generación 0</h4>
-
                     <p>
                         Consiste, principalmente, de la API <b>java.util.Observable</b> y de otras API basadas en
                         <i>callbacks</i>, tal como <b>addXXXListener</b> en Swing, AWT y Android. <br><br>
@@ -396,9 +778,7 @@
                     </p>
 
                     <hr>
-
                     <h4>Primera generación</h4>
-
                     <p>
                         Una vez que Erik Meijer y el equipo de Microsoft reconocieron y abordaron las deficiencias,
                         nació la primera generación de bibliotecas de programación reactiva: Rx.NET alrededor de
@@ -410,11 +790,10 @@
                     </p>
 
                     <hr>
-
                     <h4>Segunda generación</h4>
-
-                    <img src="images/subscribe.png" alt="" class="img-responsive img-thumbnail">
-
+                    <div class="text-center">
+                        <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/subscribe.png" alt="Segunda generación RxJava" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                    </div>
                     <p>
                         El equipo de RxJava identificó estas deficiencias y se diseñó una nueva arquitectura. En
                         esta se introdujo: la clase <b>Subscriber</b>, la cual puede decir si está interesada
@@ -428,9 +807,7 @@
                     </p>
 
                     <hr>
-
                     <h4>Tercera generación</h4>
-
                     <p>
                         Ingenieros de varias compañías se juntaron y crearon la especificación <b>Reactive
                         Streams</b>. Algunos ejemplos de librerías que pertenecen a esta generación son
@@ -438,9 +815,7 @@
                     </p>
 
                     <hr>
-
                     <h4>Cuarta generación</h4>
-
                     <p>
                         Algunas de estas librerías se reimplementaron, lo cual condujo al establecimiento de
                         la librería <i>reactive-streams-commons</i>, a la construcción de ciertos operadores
@@ -450,28 +825,22 @@
                         reducción aún mayor de los gastos generales.
                     </p>
 
-                    <hr><br>
-
+                    <hr>
                     <p>
                         Adicionalmente, este autor especula que, de la quinta generación en adelante, la arquitectura
                         de <i>Reactive-Streams</i> requeriría ciertas extensiones para soportar operaciones
                         reactivas de entrada y salida en la forma de secuencias bidireccionales, entre otros
                         cambios que, en ese punto, estaban abiertos a discusión.
                     </p>
-
-
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN B2: EL TÉRMINO REACTIVE -->
                 <section id="lineB2" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">El término "Reactive"<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <p>
                         La programación reactiva, al tratarse de un paradigma emergente que está en constante
@@ -483,34 +852,22 @@
                     </p>
 
                     <hr>
-
                     <h4>Programación Funcional Reactiva (FRP)</h4>
-
-                    <p>Es un paradigma de programación que combina los principios
-                         de la programación funcional con el manejo de datos que cambian a lo largo del tiempo de manera 
-                         continua. En lugar de trabajar con valores discretos emitidos a lo largo del tiempo, como en la 
-                         programación reactiva tradicional, la FRP se enfoca en representar y manipular valores que pueden 
-                         variar continuamente. Este enfoque permite describir comportamientos dinámicos y sistemas interactivos
-                          de forma declarativa, facilitando el desarrollo de aplicaciones como animaciones, simulaciones y 
-                         gráficos interactivos.
-                        </p>
-
                     <p>
-                        Fue definida en 1997 por <a href="http://conal.net/">Conal Elliott</a> y Paul Hudak. De
+                        Es un paradigma de programación que combina los principios de la programación funcional con el manejo de datos que cambian a lo largo del tiempo de manera continua. En lugar de trabajar con valores discretos emitidos a lo largo del tiempo, como en la programación reactiva tradicional, la FRP se enfoca en representar y manipular valores que pueden variar continuamente. Este enfoque permite describir comportamientos dinámicos y sistemas interactivos de forma declarativa, facilitando el desarrollo de aplicaciones como animaciones, simulaciones y gráficos interactivos.
+                    </p>
+                    <p>
+                        Fue definida en 1997 por <a href="http://conal.net/" target="_blank">Conal Elliott</a> y Paul Hudak. De
                         acuerdo con una presentación que Elliott dio en el año 2015, titulada "The essence and
                         origins of FRP", el término había sido empleado incorrectamente para describir sistemas
                         como Elm, Bacon y extensiones reactivas. La diferencia principal entre la FRP y la
                         programación reactiva es que la primera opera en valores que cambian continuamente a
                         través del tiempo, mientras que la segunda opera en valores discretos que se emiten a
-                        través del tiempo. La conferencia puede verse a continuación:
+                        través del tiempo.
                     </p>
 
-                    <video class="img-responsive img-thumbnail" src="https://vod-progressive.akamaized.net/exp=1642988475~acl=%2Fvimeo-prod-skyfire-std-us%2F01%2F1844%2F5%2F134223272%2F395828977.mp4~hmac=6265b1468e2174bceb3fbc2ec8c6f79cca230503d3abd79b8ab5a7437fccd296/vimeo-prod-skyfire-std-us/01/1844/5/134223272/395828977.mp4?filename=frp+final.mp4" controls></video>
-
                     <hr>
-
                     <h4>Extensiones y Streams Reactivos</h4>
-
                     <p>
                         Las extensiones reactivas, mejor conocidas como <b>"ReactiveX"</b> son un conjunto de
                         herramientas que implementan el paradigma de la programación reactiva (estas se cubrirán
@@ -524,37 +881,55 @@
                     </p>
 
                     <hr>
+                    <h4 id="lineB2_marbles">Diagramas de Mármol (Marble Diagrams)</h4>
+                    <p>
+                        Los <strong>Diagramas de Mármol</strong> son la notación estándar de la ingeniería reactiva para visualizar cómo operan las transformaciones a lo largo del tiempo:
+                    </p>
+                    <ul>
+                        <li><strong>Línea horizontal superior:</strong> Representa el tiempo de emisión del Observable de entrada.</li>
+                        <li><strong>Círculos (Mármoles):</strong> Valores individuales emitidos (<code>onNext</code>).</li>
+                        <li><strong>Barra vertical (<code>|</code>):</strong> Finalización exitosa del flujo (<code>onCompleted</code>).</li>
+                        <li><strong>Equis (<code>X</code>):</strong> Excepción o fallo que interrumpe el stream (<code>onError</code>).</li>
+                        <li><strong>Caja central y línea inferior:</strong> El operador aplicado y el stream resultante.</li>
+                    </ul>
 
+                    <div class="marble-simulator">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                            <div>
+                                <strong style="font-size:15px; color:#2dd4bf;"><i class="fa fa-flask"></i> Simulador Interactivo de Diagrama de Mármol</strong><br>
+                                <small style="color:#94a3b8;">Operador activo: <code>source$.pipe(filter(x =&gt; x % 2 === 1), map(x =&gt; x * 10))</code></small>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-info btn-sm" id="btnMarbleNext">+ Emitir onNext(n)</button>
+                                <button type="button" class="btn btn-danger btn-sm" id="btnMarbleErr">! onError()</button>
+                                <button type="button" class="btn btn-success btn-sm" id="btnMarbleDone">| onCompleted()</button>
+                                <button type="button" class="btn btn-default btn-sm" id="btnMarbleReset">↺ Reiniciar</button>
+                            </div>
+                        </div>
+
+                        <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">1. Stream de Entrada (Source Observable):</div>
+                        <div class="marble-lane" id="marbleInLane"></div>
+
+                        <div style="font-size:12px; color:#94a3b8; margin-bottom:4px;">2. Stream de Salida (Solo impares multiplicados por 10):</div>
+                        <div class="marble-lane" id="marbleOutLane" style="margin-bottom:0;"></div>
+                    </div>
+
+                    <hr>
                     <h4>Operadores sobre Streams reactivos</h4>
 
-                    <h5>
-                        Operadores de creación
-                    </h5>
-
-                    <p>
-                        <b>of:</b> Crea un stream a partir de una lista de elementos.
-
-                    </p>
-                    <p>
-                        <b>from:</b> Convierte varios tipos de datos (arrays, promesas, iterables) en streams.
-                    </p>
-                    <p>
-                        <b>interval:</b> Emite números secuenciales a intervalos de tiempo específicos.
-                    </p>
-
-                    <p>
-                        <b>timer:</b> Emite un valor después de un tiempo determinado.
-                    </p>
+                    <h5>Operadores de creación</h5>
+                    <p><b>of:</b> Crea un stream a partir de una lista de elementos.</p>
+                    <p><b>from:</b> Convierte varios tipos de datos (arrays, promesas, iterables) en streams.</p>
+                    <p><b>interval:</b> Emite números secuenciales a intervalos de tiempo específicos.</p>
+                    <p><b>timer:</b> Emite un valor después de un tiempo determinado.</p>
 
                     <h5>Operadores de join</h5>
-
                     <p><b>merge:</b> Combina múltiples streams emitiendo todos los valores a medida que ocurren.</p>
                     <p><b>concat:</b> Emite todos los valores de un stream y luego continúa con el siguiente.</p>
                     <p><b>combineLatest:</b> Combina múltiples streams emitiendo el último valor de cada uno cada vez que uno de los streams emite.</p>
                     <p><b>zip:</b> Combina valores de múltiples streams en forma de tuplas, emitiendo cada vez que cada stream ha emitido un valor.</p>
 
                     <h5>Operadores de transformación</h5>
-
                     <p><b>map:</b> Aplica una función a cada valor emitido por el stream.</p>
                     <p><b>scan:</b> Acumula valores emitidos utilizando una función acumuladora, similar a <code>reduce</code> en arreglos.</p>
                     <p><b>buffer:</b> Agrupa los valores emitidos en arrays.</p>
@@ -569,8 +944,86 @@
                     <p><b>publish:</b> Convierte un stream en un connectable observable que puede ser controlado cuándo empezar a emitir.</p>
                     <p><b>refCount:</b> Convierte un connectable observable en un observable regular que se suscribe y se desuscribe automáticamente basado en la cantidad de suscriptores.</p>
 
-                    <h4>Sistemas reactivos</h4>
+                    <h5 id="lineB2_higher_order" style="margin-top:20px;">Operadores de Orden Superior (Higher-Order Mapping)</h5>
+                    <p>En aplicaciones reales, cada evento emitido por un stream suele disparar otro Observable interno (como una llamada HTTP). Elegir la estrategia correcta de aplanamiento evita condiciones de carrera (<em>race conditions</em>):</p>
 
+                    <div class="table-responsive">
+                        <table class="table table-bordered rx-table">
+                            <thead>
+                                <tr>
+                                    <th>Operador</th>
+                                    <th>Comportamiento ante un nuevo evento</th>
+                                    <th>Caso de Uso Ideal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>switchMap</code></td>
+                                    <td><strong>Cancela</strong> la suscripción interna anterior y cambia inmediatamente al nuevo stream.</td>
+                                    <td>Barras de búsqueda con autocompletado y filtros dinámicos.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>mergeMap</code></td>
+                                    <td>Ejecuta todos los streams internos <strong>en paralelo</strong> sin cancelar ninguno y emite conforme terminan.</td>
+                                    <td>Eliminación múltiple de ítems o peticiones independientes simultáneas.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>concatMap</code></td>
+                                    <td>Encola los streams internos y los ejecuta <strong>secuencialmente</strong> uno tras otro respetando el orden.</td>
+                                    <td>Transacciones bancarias o pasos de guardado donde el orden importa.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>exhaustMap</code></td>
+                                    <td><strong>Ignora</strong> nuevos eventos mientras exista un stream interno en ejecución.</td>
+                                    <td>Botones de envío de formularios o <em>login</em> para evitar doble clic.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                    <figure class="svg-diagram-box">
+                        <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+                            <text x="15" y="24" fill="var(--text-muted)" font-size="12" font-weight="700">OPERADOR</text>
+                            <text x="145" y="24" fill="var(--text-muted)" font-size="12" font-weight="700">LÍNEA DE TIEMPO (Evento A llega en t1, Evento B llega en t2)</text>
+
+                            <!-- switchMap -->
+                            <text x="15" y="64" fill="var(--accent-primary)" font-size="13" font-weight="700">switchMap</text>
+                            <line x1="145" y1="60" x2="735" y2="60" stroke="var(--border-color)" stroke-width="2"/>
+                            <rect x="165" y="46" width="110" height="26" rx="5" fill="var(--accent-coral)" opacity="0.25" stroke="var(--accent-coral)" stroke-dasharray="4 2"/>
+                            <text x="220" y="63" text-anchor="middle" fill="var(--accent-coral)" font-size="11" font-weight="700">A (cancelado)</text>
+                            <rect x="285" y="46" width="190" height="26" rx="5" fill="var(--accent-primary)"/>
+                            <text x="380" y="63" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">B (activo hasta completar)</text>
+
+                            <!-- mergeMap -->
+                            <text x="15" y="114" fill="var(--accent-green)" font-size="13" font-weight="700">mergeMap</text>
+                            <line x1="145" y1="110" x2="735" y2="110" stroke="var(--border-color)" stroke-width="2"/>
+                            <rect x="165" y="90" width="210" height="20" rx="4" fill="var(--accent-green)"/>
+                            <text x="270" y="104" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">A (en paralelo)</text>
+                            <rect x="285" y="114" width="210" height="20" rx="4" fill="var(--accent-primary)"/>
+                            <text x="390" y="128" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">B (en paralelo)</text>
+
+                            <!-- concatMap -->
+                            <text x="15" y="164" fill="var(--accent-secondary)" font-size="13" font-weight="700">concatMap</text>
+                            <line x1="145" y1="160" x2="735" y2="160" stroke="var(--border-color)" stroke-width="2"/>
+                            <rect x="165" y="147" width="190" height="26" rx="5" fill="var(--accent-secondary)"/>
+                            <text x="260" y="164" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">A (termina primero)</text>
+                            <rect x="365" y="147" width="190" height="26" rx="5" fill="var(--accent-primary)"/>
+                            <text x="460" y="164" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">B (espera y luego inicia)</text>
+
+                            <!-- exhaustMap -->
+                            <text x="15" y="210" fill="var(--accent-coral)" font-size="13" font-weight="700">exhaustMap</text>
+                            <line x1="145" y1="206" x2="735" y2="206" stroke="var(--border-color)" stroke-width="2"/>
+                            <rect x="165" y="193" width="220" height="26" rx="5" fill="var(--accent-green)"/>
+                            <text x="275" y="210" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">A (bloquea nuevos hasta terminar)</text>
+                            <circle cx="305" cy="186" r="10" fill="var(--accent-coral)"/>
+                            <text x="305" y="190" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">✕</text>
+                            <text x="405" y="210" fill="var(--text-muted)" font-size="11">B fue ignorado mientras A corría</text>
+                        </svg>
+                        <figcaption>Estrategias de concurrencia al transformar eventos en Observables internos.</figcaption>
+                    </figure>
+
+                    <h4>Sistemas reactivos</h4>
                     <p>
                         Los sistemas reactivos son un conjunto de principios de diseño arquitectónico para construir
                         sistemas modernos que estén bien preparados para satisfacer las crecientes demandas que
@@ -584,9 +1037,41 @@
                         <p><b>Resilientes:</b> El sistema permanece responsivo frente a fallos. Esto es aplicable no sólo a sistemas de alta disponibilidad o de misión crítica - cualquier sistema que no sea resiliente dejará de ser responsivo después de un fallo. La resiliencia es alcanzada con replicación, contención, aislamiento y delegación. Los fallos son manejados dentro de cada componente, aislando cada componente de los demás, y asegurando así que cualquier parte del sistema pueda fallar y recuperarse sin comprometer el sistema como un todo. La recuperación de cada componente se delega en otro componente (externo) y la alta disponibilidad se asegura con replicación allí donde sea necesario. El cliente de un componente no tiene que responsabilizarse del manejo sus fallos.</p>
                         <p><b>Elásticos:</b> El sistema se mantiene responsivo bajo variaciones en la carga de trabajo. Los Sistemas Reactivos pueden reaccionar a cambios en la frecuencia de peticiones incrementando o reduciendo los recursos asignados para servir dichas peticiones. Esto implica diseños que no tengan puntos de contención o cuellos de botella centralizados, resultando en la capacidad de dividir o replicar componentes y distribuir las peticiones entre ellos. Los Sistemas Reactivos soportan algoritmos de escalado predictivos, así como Reactivos, al proporcionar relevantes medidas de rendimiento en tiempo real. La elasticidad se consigue de forma rentable haciendo uso de plataformas con hardware y software genéricos.</p>
                         <p><b>Orientados a Mensajes:</b> Los Sistemas Reactivos confían en el intercambio de mensajes asíncrono para establecer fronteras entre componentes, lo que asegura bajo acoplamiento, aislamiento y transparencia de ubicación. Estas fronteras también proporcionan los medios para delegar fallos como mensajes. El uso del intercambio de mensajes explícito posibilita la gestión de la carga, la elasticidad, y el control de flujo, gracias al modelado y monitorización de las colas de mensajes en el sistema, y la aplicación de back-pressure cuando sea necesario. La mensajería basada en ubicaciones transparentes como medio de comunicación permite que la gestión de fallos pueda trabajar con los mismos bloques y semánticas a través de un clúster o dentro de un solo nodo. La comunicación No-bloqueante permite a los destinatarios consumir recursos sólo mientras estén activos, llevando a una menor sobrecarga del sistema.</p>
-                        <p><br> Publicado en septiembre 16 2014. (v2.0) <a href="https://www.reactivemanifesto.org/es" target="_blank">El Manifiesto de Sistemas Reactivos.</a> </p>
-
+                        <p><br> Publicado en septiembre 16 2014. (v2.0) <a href="https://www.reactivemanifesto.org/es" target="_blank">El Manifiesto de Sistemas Reactivos.</a></p>
                     </div>
+
+                    <figure class="svg-diagram-box">
+                        <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+                            <!-- Flechas -->
+                            <line x1="380" y1="186" x2="235" y2="146" stroke="var(--text-muted)" stroke-width="2"/>
+                            <line x1="380" y1="186" x2="525" y2="146" stroke="var(--text-muted)" stroke-width="2"/>
+                            <line x1="235" y1="104" x2="380" y2="64" stroke="var(--text-muted)" stroke-width="2"/>
+                            <line x1="525" y1="104" x2="380" y2="64" stroke="var(--text-muted)" stroke-width="2"/>
+                            <line x1="295" y1="125" x2="465" y2="125" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+                            <!-- Responsivo -->
+                            <rect x="290" y="18" width="180" height="46" rx="23" fill="var(--accent-primary)"/>
+                            <text x="380" y="40" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">RESPONSIVO</text>
+                            <text x="380" y="55" text-anchor="middle" fill="#e0f2fe" font-size="10.5">Valor percibido por el usuario</text>
+
+                            <!-- Resiliente -->
+                            <rect x="125" y="102" width="170" height="46" rx="23" fill="var(--accent-green)"/>
+                            <text x="210" y="124" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">RESILIENTE</text>
+                            <text x="210" y="139" text-anchor="middle" fill="#d1fae5" font-size="10.5">Aislamiento ante fallos</text>
+
+                            <!-- Elástico -->
+                            <rect x="465" y="102" width="170" height="46" rx="23" fill="var(--accent-secondary)"/>
+                            <text x="550" y="124" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">ELÁSTICO</text>
+                            <text x="550" y="139" text-anchor="middle" fill="#ede9fe" font-size="10.5">Escala según la carga</text>
+
+                            <!-- Orientado a Mensajes -->
+                            <rect x="255" y="186" width="250" height="46" rx="23" fill="var(--accent-coral)"/>
+                            <text x="380" y="208" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">ORIENTADO A MENSAJES</text>
+                            <text x="380" y="223" text-anchor="middle" fill="#ffe4e6" font-size="10.5">Base arquitectónica asíncrona</text>
+                        </svg>
+                        <figcaption>Relación estructural de los cuatro pilares del Manifiesto Reactivo.</figcaption>
+                    </figure>
+
 
                     <p>
                         Esta es uno de los conceptos que suele causar más confusiones, debido al hecho de que <b>usar
@@ -594,14 +1079,16 @@
                         el paradigma sí es útil para satisfacer ciertos requerimientos enunciados en el manifiesto, hace
                         falta considerar algunos puntos: <br><br>
                         De acuerdo al <i>white paper</i> "Reactive Programming versus Reactive Systems", escrito por
-                        <a href="http://jonasboner.com/">Jonas Bonér</a> y <a href="https://viktorklang.com/">Viktor Clang</a>,
+                        <a href="http://jonasboner.com/" target="_blank">Jonas Bonér</a> y <a href="https://viktorklang.com/" target="_blank">Viktor Clang</a>,
                         la programación reactiva es, generalmente, dirigida por eventos, mientras que los sistemas
                         reactivos son dirigidos por mensajes. La principal diferencia entre ambos consiste en que los
                         mensajes son inherentemente dirigidos (siempre tienen un destino), mientras que los eventos no:
                         estos son tan solo señales emitidas por un componente al alcanzar cierto estado.
                     </p>
 
-                    <img src="images/soapbox.jpg" class="img-responsive img-thumbnail" alt="">
+                    <div class="text-center">
+                        <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/soapbox.jpg" class="img-responsive img-thumbnail" alt="Eventos vs Mensajes" onerror="this.style.display='none'">
+                    </div>
 
                     <p>
                         En un sistema dirigido por mensajes, los receptores esperan por la llegada de estos y reaccionan
@@ -617,580 +1104,617 @@
                         este paradigma con una arquitectura reactiva, este termina siendo de gran utilidad a la hora
                         de construir sistemas reactivos.
                     </p>
-
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN 7: PROGRAMACIÓN -->
                 <section id="line7" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
-                            <h2 class="dark-text">
-                                Programación <hr></h2>
+                            <h2 class="dark-text">Programación <hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <div class="row">
                         <div class="col-md-6">
                             <h3>ReactiveX</h3>
-                            <p>Es un conjunto de herramientas que permiten que los
-                                programación imperativos operen en secuencias de datos independientemente de si los datos son síncronos o asincrónicos. Proporciona un conjunto de operadores de secuencia que operan en cada elemento de la secuencia. Es una implementación de programación reactiva y proporciona un modelo para que las herramientas se implementen en múltiples
-                                programación.
-                            </p>
+                            <p>Es un conjunto de herramientas que permiten que los lenguajes de programación imperativos operen en secuencias de datos independientemente de si los datos son síncronos o asincrónicos. Proporciona un conjunto de operadores de secuencia que operan en cada elemento de la secuencia. Es una implementación de programación reactiva y proporciona un modelo para que las herramientas se implementen en múltiples lenguajes.</p>
                             <p>ReactiveX es una combinación de las mejores ideas del patrón Observer, el patrón Iterator y la programación funcional Reactiva.</p>
-
-                            <img src="images/reactivex.png" alt="" class="img-responsive img-thumbnail">
-
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/reactivex.png" alt="ReactiveX" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
                         </div>
 
                         <div class="col-md-6">
                             <h3>Lenguajes con librería ReactiveX</h3>
-
-                            <p> Los siguientes lenguajes poseen una librería basada en ReactiveX que les permite pertenecer al paradigma de la Programación reactiva </p>
+                            <p>Los siguientes lenguajes poseen una librería basada en ReactiveX que les permite pertenecer al paradigma de la Programación reactiva</p>
                             <ul>
-                                <li>Java: <a href="https://github.com/ReactiveX/RxJava">RxJava</a></li>
-                                <li>JavaScript: <a href="https://github.com/ReactiveX/rxjs">RxJS</a></li>
-                                <li>C#: <a href="https://github.com/Reactive-Extensions/Rx.NET">Rx.NET</a></li>
-                                <li>C#(Unity): <a href="https://github.com/neuecc/UniRx">UniRx</a></li>
-                                <li>Scala: <a href="https://github.com/ReactiveX/RxScala">RxScala</a></li>
-                                <li>Clojure: <a href="https://github.com/ReactiveX/RxClojure">RxClojure</a></li>
-                                <li>C++: <a href="https://github.com/Reactive-Extensions/RxCpp">RxCpp</a></li>
-                                <li>Lua: <a href="https://github.com/bjornbytes/RxLua">RxLua</a></li>
-                                <li>Ruby: <a href="https://github.com/Reactive-Extensions/Rx.rb">Rx.rb</a></li>
-                                <li>Python: <a href="https://github.com/ReactiveX/RxPY">RxPY</a></li>
-                                <li>Go: <a href="https://github.com/ReactiveX/RxGo">RxGo</a></li>
-                                <li>Groovy: <a href="https://github.com/ReactiveX/RxGroovy">RxGroovy</a></li>
-                                <li>JRuby: <a href="https://github.com/ReactiveX/RxJRuby">RxJRuby</a></li>
-                                <li>Kotlin: <a href="https://github.com/ReactiveX/RxKotlin">RxKotlin</a></li>
-                                <li>Swift: <a href="https://github.com/kzaher/RxSwift">RxSwift</a></li>
-                                <li>PHP: <a href="https://github.com/ReactiveX/RxPHP">RxPHP</a></li>
-                                <li>Elixir: <a href="https://github.com/alfert/reaxive">reaxive</a></li>
-                                <li>Dart: <a href="https://github.com/ReactiveX/rxdart">RxDart</a></li>
+                                <li>Java: <a href="https://github.com/ReactiveX/RxJava" target="_blank">RxJava</a></li>
+                                <li>JavaScript: <a href="https://github.com/ReactiveX/rxjs" target="_blank">RxJS</a></li>
+                                <li>C#: <a href="https://github.com/Reactive-Extensions/Rx.NET" target="_blank">Rx.NET</a></li>
+                                <li>C#(Unity): <a href="https://github.com/neuecc/UniRx" target="_blank">UniRx</a></li>
+                                <li>Scala: <a href="https://github.com/ReactiveX/RxScala" target="_blank">RxScala</a></li>
+                                <li>Clojure: <a href="https://github.com/ReactiveX/RxClojure" target="_blank">RxClojure</a></li>
+                                <li>C++: <a href="https://github.com/Reactive-Extensions/RxCpp" target="_blank">RxCpp</a></li>
+                                <li>Lua: <a href="https://github.com/bjornbytes/RxLua" target="_blank">RxLua</a></li>
+                                <li>Ruby: <a href="https://github.com/Reactive-Extensions/Rx.rb" target="_blank">Rx.rb</a></li>
+                                <li>Python: <a href="https://github.com/ReactiveX/RxPY" target="_blank">RxPY</a></li>
+                                <li>Go: <a href="https://github.com/ReactiveX/RxGo" target="_blank">RxGo</a></li>
+                                <li>Groovy: <a href="https://github.com/ReactiveX/RxGroovy" target="_blank">RxGroovy</a></li>
+                                <li>JRuby: <a href="https://github.com/ReactiveX/RxJRuby" target="_blank">RxJRuby</a></li>
+                                <li>Kotlin: <a href="https://github.com/ReactiveX/RxKotlin" target="_blank">RxKotlin</a></li>
+                                <li>Swift: <a href="https://github.com/kzaher/RxSwift" target="_blank">RxSwift</a></li>
+                                <li>PHP: <a href="https://github.com/ReactiveX/RxPHP" target="_blank">RxPHP</a></li>
+                                <li>Elixir: <a href="https://github.com/alfert/reaxive" target="_blank">reaxive</a></li>
+                                <li>Dart: <a href="https://github.com/ReactiveX/rxdart" target="_blank">RxDart</a></li>
                             </ul>
 
                             <strong>ReactiveX para plataformas y frameworks</strong>
-                            <br/>
                             <ul>
-                                <li>Netty: <a href="https://github.com/ReactiveX/RxNetty">RxNetty</a></li>
-                                <li>Android: <a href="https://github.com/ReactiveX/RxAndroid">RxAndroid</a></li>
-                                <li>Cocoa: <a href="https://github.com/ReactiveX/RxSwift">RxCocoa</a></li>
-                                <li>ROS: <a href="https://github.com/rosin-project/rxros">RxROS</a></li>
+                                <li>Netty: <a href="https://github.com/ReactiveX/RxNetty" target="_blank">RxNetty</a></li>
+                                <li>Android: <a href="https://github.com/ReactiveX/RxAndroid" target="_blank">RxAndroid</a></li>
+                                <li>Cocoa: <a href="https://github.com/ReactiveX/RxSwift" target="_blank">RxCocoa</a></li>
+                                <li>ROS: <a href="https://github.com/rosin-project/rxros" target="_blank">RxROS</a></li>
                             </ul>
                         </div>
                     </div>
-                    <!-- end row -->
 
                     <hr>
-
-                    <div class="col-md-2 right-align">
-                        <img src="images/spring.png" class="img-responsive img-thumbnail" alt="">
-                    </div>
-                    <!-- end col -->
-
                     <div class="row">
-                        <div style="margin-top: 30px;" class="col-md-4 left-align">
+                        <div class="col-md-12">
                             <h4>Spring framework 5.0</h4>
+                            <p>Spring 5 incluye Spring WebFlux, que proporciona soporte de programación reactiva para aplicaciones web.</p>
+                            <p>Spring WebFlux permitirá construir un servicio REST no bloqueante, de tal forma que se puedan hacer varias peticiones simultáneas y estas se procesen en paralelo.</p>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
-
-                    <p>
-                        Spring 5 incluye Spring WebFlux, que proporciona soporte de programación reactiva para aplicaciones web.
-                    </p>
-                    <p>
-                        Spring WebFlux permitirá construir un servicio REST no bloqueante, de tal forma que se puedan hacer varias
-                        peticiones simultáneas y estas se procesen en paralelo.
-                    </p>
 
                     <hr>
-
-                    <div class="col-md-2 right-align">
-                        <img src="images/svelte.png" class="img-responsive img-thumbnail" alt="">
-                    </div>
-                    <!-- end col -->
-
                     <div class="row">
-                        <div style="margin-top: 45px;" class="col-md-4 left-align">
+                        <div class="col-md-12">
                             <h4>Svelte</h4>
+                            <p>Svelte presenta un enfoque nuevo para crear interfaces de usuario. Mientras los frameworks tradicionales como React y Vue hacen la mayor parte de su trabajo en el navegador, Svelte cambia ese trabajo a un paso de compilación que ocurre cuando se construye la aplicación.</p>
+                            <p>Se podría decir que Svelte es un compilador que toma el código y genera JavaScript nativo que interactúa con el DOM directamente sin necesidad de un intermediario.</p>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
-
-                    <p>
-                        Svelte presenta un enfoque nuevo para crear interfaces de usuario. Mientras los frameworks tradicionales como React y Vue hacen la mayor parte de su trabajo en el navegador, Svelte cambia ese trabajo a un paso de compilación que ocurre cuando se construye la aplicación.
-                    </p>
-
-                    <p>
-                        Se podría decir que Svelte es un compilador que toma el código y genera JavaScript nativo que interactúa con el DOM directamente sin necesidad de un intermediario.
-                    </p>
-
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN 8: EJEMPLOS -->
                 <section id="line8" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Ejemplos<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <div class="row">
                         <div class="col-md-12">
-
                             <h4 id="line8_1">RxPY - Ejemplos de Programación Reactiva</h4>
-
                             <hr>
-
                             <h5>Ejemplo 1</h5>
-
-                            <p>
-                                El siguiente ejemplo muestra un uso básico de RxPY.
-                            </p>
-
+                            <p>El siguiente ejemplo muestra un uso básico de RxPY.</p>
                             <script src="https://gist.github.com/juankg214/e0f5ed1550993577ea302edbf10e775a.js"></script>
 
                             <br><br>
-
                             <h5>Ejemplo 2: Comparación entre Programación Tradicional y Reactiva</h5>
-
                             <p>
-                                El siguiente ejemplo simula un sistema de monitoreo de mensajes
-                                en tiempo real. Se compara un enfoque tradicional, donde el programa
-                                controla manualmente el flujo de ejecución, con un enfoque reactivo
-                                utilizando RxPY, donde el sistema reacciona automáticamente cuando
-                                llegan nuevos eventos.
+                                El siguiente ejemplo simula un sistema de monitoreo de mensajes en tiempo real. Se compara un enfoque tradicional, donde el programa controla manualmente el flujo de ejecución, con un enfoque reactivo utilizando RxPY, donde el sistema reacciona automáticamente cuando llegan nuevos eventos.
                             </p>
-
                             <p>
-                                En el enfoque reactivo los mensajes son tratados como un flujo de datos
-                                (stream), utilizando conceptos como observables, observers y suscripciones.
+                                En el enfoque reactivo los mensajes son tratados como un flujo de datos (stream), utilizando conceptos como observables, observers y suscripciones.
                             </p>
-
                             <script src="https://gist.github.com/bforero/681aad5ce6949008faa32a0c66e97ce2.js"></script>
-
                             <br>
-
-                            <p>
-                                <strong>Conceptos utilizados:</strong>
-                                Stream, Observable, Observer, Subscriber y estrategia Push.
-                            </p>
-
+                            <p><strong>Conceptos utilizados:</strong> Stream, Observable, Observer, Subscriber y estrategia Push.</p>
                             <p>
                                 Aunque ambos enfoques producen un resultado similar, la principal diferencia se encuentra en la manera en que se maneja el flujo de datos y la ejecución del programa. En el enfoque tradicional, el sistema controla manualmente cada paso mediante ciclos y validaciones explícitas, recorriendo constantemente los mensajes para procesarlos. En cambio, en el enfoque reactivo los mensajes son tratados como eventos dentro de un flujo de datos, permitiendo que el sistema reaccione automáticamente cuando llega nueva información. De esta manera, la programación reactiva se centra en responder a eventos y propagación de cambios, mientras que la programación tradicional se basa en el control manual de la ejecución.
                             </p>
-
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <hr>
-
                     <div class="row">
                         <div class="col-md-12">
-                            <h4 id="line8_2">RxJAVA </h4>
-
+                            <h4 id="line8_2">RxJAVA</h4>
                             <script src="https://gist.github.com/juankg214/8b2862d91b272338c2fed1ecc580f0eb.js"></script>
                             <script src="https://gist.github.com/juankg214/a340b74659748cd55f194b67092ea6d6.js"></script>
                             <script src="https://gist.github.com/juankg214/72b16f25698e603d329637bbb2cee74f.js"></script>
-                            <p>El siguiente ejemplo muestra una implementación pura en Java que busca simular un caso de programación reactiva,
-                                en el que en un hilo se simula el envío de un correo a una dirección de correo aleatoria y en otro hilo se simula
-                                la confirmación de la recepción de dicho email</p>
+                            <p>El siguiente ejemplo muestra una implementación pura en Java que busca simular un caso de programación reactiva, en el que en un hilo se simula el envío de un correo a una dirección de correo aleatoria y en otro hilo se simula la confirmación de la recepción de dicho email</p>
                             <iframe frameborder="0" width="100%" height="500px" src="https://replit.com/@Jaider_AndresAn/ExampleWithOutRXJava?embed=true"></iframe>
                             <p>Ahora, el mismo ejemplo pero usando RxJava</p>
                             <iframe frameborder="0" width="100%" height="500px" src="https://replit.com/@Jaider_AndresAn/RxJava?embed=true"></iframe>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <hr>
-
                     <div class="row">
                         <div class="col-md-12">
-                            <h4 id="line8_3">RxJS </h4>
+                            <h4 id="line8_3">RxJS</h4>
                             <p>A continuación, veremos un ejemplo simple de reactividad en <strong>Javascript</strong><br>
-                                Iniciamos definiendo dos funciones:
-                            <li>UpdateNotifications: Encargada de notificarnos cuando el usuario fue actualizado</li>
-                            <li>GetUsers: La cual nos genera un usuario aleatorio</li>
-                            En este primer ejemplo el usuario se creará sin problemas y seguido de esto será actualizado mediante el bucle <strong>for</strong>.
+                                Iniciamos definiendo dos funciones:</p>
+                            <ul>
+                                <li>UpdateNotifications: Encargada de notificarnos cuando el usuario fue actualizado</li>
+                                <li>GetUsers: La cual nos genera un usuario aleatorio</li>
+                            </ul>
+                            <p>En este primer ejemplo el usuario se creará sin problemas y seguido de esto será actualizado mediante el bucle <strong>for</strong>.</p>
                             <script src="https://gist.github.com/BryGuz/0e86a967944f3b44d9403bb6156ab2a0.js"></script>
-                            Ahora bien, ¿Qué ocurriría si en vez de un cliente tenemos un flujo de clientes continuo?
-                            <strong>¡Correcto!</strong>, Al no terminar de crear clientes, el bucle for jamás llega a ejecutarse.
+                            <p>Ahora bien, ¿Qué ocurriría si en vez de un cliente tenemos un flujo de clientes continuo?
+                                <strong>¡Correcto!</strong>, Al no terminar de crear clientes, el bucle for jamás llega a ejecutarse.</p>
                             <script src="https://gist.github.com/BryGuz/aa37f4b361730ebc42819016a7b5023e.js"></script>
-                            Una forma de solucionar este problema puede ser obligar la ejecución del programa mediante otra sentencia <strong>SetInterval</strong> y mejorándolo un poco, como vemos a continuación; ajustando el index desde el que se recorrerá la lista de usuarios.<br>
-                            Sin embargo está solución puede ser implementada utilizando programación reactiva de manera más elegante y <strong>¡Menos código!</strong>
+                            <p>Una forma de solucionar este problema puede ser obligar la ejecución del programa mediante otra sentencia <strong>SetInterval</strong> y mejorándolo un poco, como vemos a continuación; ajustando el index desde el que se recorrerá la lista de usuarios.<br>
+                                Sin embargo está solución puede ser implementada utilizando programación reactiva de manera más elegante y <strong>¡Menos código!</strong></p>
                             <script src="https://gist.github.com/BryGuz/89c1511eb138b985af75b5a1af291ec9.js"></script>
-                            Como observamos a continuación debemos declarar un <strong>Observador</strong> que será el encargado de avisarnos cuando se crea un nuevo usuario y comunicarlo al <strong>Suscribe</strong>, el cual se ejecutará apenas el estado de la lista cambie.
+                            <p>Como observamos a continuación debemos declarar un <strong>Observador</strong> que será el encargado de avisarnos cuando se crea un nuevo usuario y comunicarlo al <strong>Suscribe</strong>, el cual se ejecutará apenas el estado de la lista cambie.</p>
                             <script src="https://gist.github.com/BryGuz/01e86ca59de45213615fd219058de169.js"></script>
-                            </p>
-
-
-
-
-
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <hr>
-
                     <div class="row">
                         <div class="col-md-12">
-                            <h4 id="line8_4">RxRuby </h4>
-                            <p>El siguiente ejemplo crea un observable que emite números secuenciales, uno cada 2 segundos, luego estos son capturados
-                                por el suscriptor y ejecutada la función según el caso</p>
+                            <h4 id="line8_4">RxRuby</h4>
+                            <p>El siguiente ejemplo crea un observable que emite números secuenciales, uno cada 2 segundos, luego estos son capturados por el suscriptor y ejecutada la función según el caso</p>
                             <iframe frameborder="0" width="100%" height="500px" src="https://replit.com/@Jaider_AndresAn/RXRuby?embed=true"></iframe>
-
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <hr>
-
                     <div class="row">
                         <div class="col-md-12">
-                            <h4 id="line8_5">Rx.NET </h4>
-                            <p>El siguiente ejemplo crea 2 Observables, cada uno de un único elemento, luego los combina realizando la suma de los
-                                valores y selecciona la respuesta como String en caso de que la suma sea par, esta combinación se muestra
-                                tanto haciendo uso de sintaxis basada en Queries como en sintaxis fluida</p>
+                            <h4 id="line8_5">Rx.NET</h4>
+                            <p>El siguiente ejemplo crea 2 Observables, cada uno de un único elemento, luego los combina realizando la suma de los valores y selecciona la respuesta como String en caso de que la suma sea par, esta combinación se muestra tanto haciendo uso de sintaxis basada en Queries como en sintaxis fluida</p>
                             <iframe frameborder="0" width="100%" height="500px" src="https://replit.com/@Jaider_AndresAn/RxNET?embed=true"></iframe>
-
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
-                    
-                    <hr>
 
+                    <hr>
                     <div class="row">
                         <div class="col-md-12">
-                            <h4 id="line8_6">Ejemplo de chat usando programación reactiva </h4>
+                            <h4 id="line8_6">Ejemplo de chat usando programación reactiva</h4>
                             <script src="https://gist.github.com/nestorsgarzonc/6e39658f7f354fc497cee69e378833aa.js"></script>
                             <iframe src="https://reactive-programming-examples.vercel.app/" frameborder="0" height="600" width="350"></iframe>
-
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <hr>
-
                     <div class="row">
                         <div class="col-md-12">
                             <h4 id="line8_7">Ejemplos varios en RxViz</h4>
-                            <p> En el siguiente enlace se pueden encontrar algunos ejemplos proveidos por el equipo de RxViz.</p>
-                            <a href="https://rxviz.com/">https://rxviz.com/</a>
+                            <p>En el siguiente enlace se pueden encontrar algunos ejemplos proveidos por el equipo de RxViz.</p>
+                            <a href="https://rxviz.com/" target="_blank">https://rxviz.com/</a>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <hr>
                     <div class="row">
                         <div class="col-md-12">
                             <h4 id="line8_8">Ejemplo en Svelte</h4>
-                            <p> En el siguiente link se puede acceder a un repositorio que contiene el ejemplo presentado a continuación.</p>
-                            <a href="https://github.com/facaslo97/SvelteExample">https://github.com/facaslo97/SvelteExample</a>
-                            <p> En las siguientes imagenes podemos observar como implementar una sencilla interfaz web para un servicio de libreria </p>
-                            <p>Estructura del proyecto</p>
-                            <p>En la carpeta source es donde se van a colocar todos los archivos con extensión .svelte que corresponden a componentes de la interfaz gráfica</p>
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-06-32.png" class="img-responsive img-thumbnail">
-                            <p>Componente libro</p>
-                            <p>La sintaxis de svelte es una extensión de HTML, CSS y JavaScript. Dentro de la etiqueta script se va a añadir toda la funcionalidad reactiva. En este caso declaramos 3 variables
-                                que corresponden a los campos título, precio y descripción.
-                            </p>
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-15-15.png" class="img-responsive img-thumbnail">
-                            <p>Componente botón</p>
-                            <p>En esta imagen podemos observar como se agregan los estilos CSS dentro de las etiquetas style. Adicionalmente todo lo que no esté dentro de una etiqueta style o una script es inmediatamente interpretado como
-                                contenido HTML para el componente. En este caso un botón cuyo atributo on:clic indica que el flujo de datos va a ser cambiado cuando se de un evento de clic.
-                                La etiqueta slot indica que se pueden anidar mas componentes svelte dentro de nuestro componente botón.
-                            </p>
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-18-15.png" class="img-responsive img-thumbnail">
-                            <p>Componente app</p>
-                            <p>El componente app es el componente central de la aplicación. Dentro de script se observa como se hace un llamado a los otros 2 componentes, libro y botón. De igual forma
-                                se declaran unas variables que corresponden a los campos del libro, una lista que va a contener componentes de tipo libro, así como 2 funciones que se van a encargar
-                                de actualizar la información según el flujo de datos. Observamos también que para hacer referencia a las variables reactivas del componente libro dentro del contenido HTML se 
-                                encierra el nombre de la variable dentro de llaves. Svelte también permite usar condicionales y ciclos iterativos como se observa en la 3ra imagen.
-                            </p>
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-23-40.png" class="img-responsive img-thumbnail">
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-27-05.png" class="img-responsive img-thumbnail">
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-29-19.png" class="img-responsive img-thumbnail">
-                            <p>Main.js</p>
-                            <p>Este script es el que se encarga de actualizar el DOM de acuerdo al componente app que hemos definido con anterioridad.</p>
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-33-00.png" class="img-responsive img-thumbnail">
-                            <p>Ejecución</p>
-                            <p>Agregar un libro tras llenar los campos y pulsar el botón añadir actualiza inmediatamente la lista de libros sin tener que hacer ninguna petición a un servidor.</p>
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-36-15.png" class="img-responsive img-thumbnail">
-                            <img src="images/svelteexample/Screenshot from 2023-05-16 21-39-25.png" class="img-responsive img-thumbnail">
+                            <p>En el siguiente link se puede acceder a un repositorio que contiene el ejemplo presentado a continuación.</p>
+                            <a href="https://github.com/facaslo97/SvelteExample" target="_blank">https://github.com/facaslo97/SvelteExample</a>
+                            <p>En las siguientes imagenes podemos observar como implementar una sencilla interfaz web para un servicio de libreria</p>
+                            <p><strong>Estructura del proyecto:</strong> En la carpeta source es donde se van a colocar todos los archivos con extensión .svelte que corresponden a componentes de la interfaz gráfica.</p>
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-06-32.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <p><strong>Componente libro:</strong> La sintaxis de svelte es una extensión de HTML, CSS y JavaScript. Dentro de la etiqueta script se va a añadir toda la funcionalidad reactiva. En este caso declaramos 3 variables que corresponden a los campos título, precio y descripción.</p>
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-15-15.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <p><strong>Componente botón:</strong> En esta imagen podemos observar como se agregan los estilos CSS dentro de las etiquetas style. Adicionalmente todo lo que no esté dentro de una etiqueta style o una script es inmediatamente interpretado como contenido HTML para el componente. En este caso un botón cuyo atributo on:clic indica que el flujo de datos va a ser cambiado cuando se de un evento de clic. La etiqueta slot indica que se pueden anidar mas componentes svelte dentro de nuestro componente botón.</p>
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-18-15.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <p><strong>Componente app:</strong> El componente app es el componente central de la aplicación. Dentro de script se observa como se hace un llamado a los otros 2 componentes, libro y botón. De igual forma se declaran unas variables que corresponden a los campos del libro, una lista que va a contener componentes de tipo libro, así como 2 funciones que se van a encargar de actualizar la información según el flujo de datos. Observamos también que para hacer referencia a las variables reactivas del componente libro dentro del contenido HTML se encierra el nombre de la variable dentro de llaves. Svelte también permite usar condicionales y ciclos iterativos.</p>
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-23-40.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-27-05.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-29-19.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <p><strong>Main.js:</strong> Este script es el que se encarga de actualizar el DOM de acuerdo al componente app que hemos definido con anterioridad.</p>
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-33-00.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <p><strong>Ejecución:</strong> Agregar un libro tras llenar los campos y pulsar el botón añadir actualiza inmediatamente la lista de libros sin tener que hacer ninguna petición a un servidor.</p>
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-36-15.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/Screenshot from 2023-05-16 21-39-25.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
-                    <hr>
                     <hr>
                     <div class="row">
                         <div class="col-md-12">
-                            <h4 id="line8_8">Ejemplo en Svelte - Calculadora de PAPI</h4>
-                            <p> En el siguiente link se puede acceder a un repositorio que contiene el ejemplo presentado a continuación.</p>
-                            <a href="https://github.com/josmedinaca/calculadora-papi">https://github.com/josmedinaca/calculadora-papi</a>
-                            <p> En las siguientes imágenes podemos observar cómo implementar una Calculadora responsive que se encarga de darnos nuestro PAPI </p>
-                            <p>Estructura del proyecto</p>
-                            <img src="images/svelteexample/papi-01.png" class="img-responsive img-thumbnail">
-                            <p>Componente SubjectForm</p>
-                            <p>Este componente se encarga de añadir la asignatura, asi como sus créditos, nota y si fue cancelada o no.
-                            </p>
-                            <img src="images/svelteexample/papi-02.png" class="img-responsive img-thumbnail">
-                            <p>Componente SubjectsList</p>
-                            <p>Este componente se encarga de mostrarnos a manera de tabla las asignaturas que hemos ido añadiendo para realizar nuestro cálculo de papi, de igual forma en esta sección se pueden eliminar asignaturas.
-                            </p>
-                            <img src="images/svelteexample/papi-03.png" class="img-responsive img-thumbnail">
-                            <p>Componente app</p>
-                            <p>El componente app es el componente central de la aplicación. Dentro de script se observa cómo se hace un llamado a los otros 2 componentes, SubjectForm y SubjectsList.
-                                En esta parte realizamos el cálculo del papi y lo imprimimos en la pantalla del usuario.
-                            </p>
-                            <img src="images/svelteexample/papi-04.png" class="img-responsive img-thumbnail">
-
-                            <p>Ejecución</p>
-                            <p>Podemos ver el papi despues de añadir 2 asignaturas y 1 de ellas fue cancelada.</p>
-                            <img src="images/svelteexample/papi-05.png" class="img-responsive img-thumbnail">
+                            <h4>Ejemplo en Svelte - Calculadora de PAPI</h4>
+                            <p>En el siguiente link se puede acceder a un repositorio que contiene el ejemplo presentado a continuación.</p>
+                            <a href="https://github.com/josmedinaca/calculadora-papi" target="_blank">https://github.com/josmedinaca/calculadora-papi</a>
+                            <p>En las siguientes imágenes podemos observar cómo implementar una Calculadora responsive que se encarga de darnos nuestro PAPI.</p>
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/papi-01.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/papi-02.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/papi-03.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/papi-04.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/svelteexample/papi-05.png" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <hr>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h3 id="line8_9" class="dark-text">Casos Prácticos Avanzados en Producción</h3>
+                            <p>Más allá de ejemplos introductorios, la programación reactiva resuelve problemas críticos de concurrencia, latencia y tolerancia a fallos en sistemas reales. A continuación se presentan <strong>4 patrones aplicados</strong> en distintas tecnologías:</p>
+
+                            <!-- Caso 1: RxJS Autocomplete + Demo interactiva -->
+                            <div class="rx-card">
+                                <h4>1. Autocompletado sin Condiciones de Carrera (<code>RxJS</code>)</h4>
+                                <p>Cuando un usuario escribe rápido en un buscador, disparar una petición HTTP por cada tecla satura el servidor y puede hacer que una respuesta antigua sobrescriba a una más reciente. Con <code>debounceTime</code>, <code>distinctUntilChanged</code> y <code>switchMap</code> se cancelan automáticamente las consultas obsoletas:</p>
+<pre><code class="language-javascript">import { fromEvent } from 'rxjs';
+import { map, debounceTime, distinctUntilChanged, filter, switchMap } from 'rxjs/operators';
+
+fromEvent(inputBusqueda, 'input').pipe(
+  map(event =&gt; event.target.value.trim()),
+  debounceTime(300),               // 1. Espera 300ms tras la última tecla
+  distinctUntilChanged(),          // 2. Ignora si el texto no cambió
+  filter(texto =&gt; texto.length &gt;= 3), // 3. Mínimo 3 caracteres
+  switchMap(query =&gt; fetch(`/api/productos?q=${query}`)) // 4. Cancela petición previa
+).subscribe(resultados =&gt; renderizarUI(resultados));</code></pre>
+
+                                <div style="margin-top:14px;">
+                                    <label for="liveDebounceInput"><strong>Prueba interactiva del flujo (escribe rápido aquí):</strong></label>
+                                    <input type="text" id="liveDebounceInput" class="form-control" placeholder="Ej: escribe 'programacion reactiva'...">
+                                    <div class="live-search-log" id="liveDebounceLog">// Esperando pulsaciones de teclado...</div>
+                                </div>
+                            </div>
+
+                            <!-- Caso 2: Spring WebFlux -->
+                            <div class="rx-card green">
+                                <h4>2. Orquestación Paralela de Microservicios (<code>Spring WebFlux / Project Reactor</code>)</h4>
+                                <p>En una arquitectura de microservicios, consultar secuencialmente el perfil, los pedidos y el saldo de un usuario suma las tres latencias (<code>T_total = T1 + T2 + T3</code>) y retiene hilos bloqueados. Con <code>Mono.zip()</code> las tres llamadas se ejecutan en paralelo de forma no bloqueante (<code>T_total = max(T1, T2, T3)</code>):</p>
+<pre><code class="language-java">public Mono&lt;DashboardDTO&gt; obtenerDashboardUsuario(String userId) {
+    Mono&lt;Perfil&gt; perfilMono       = perfilClient.getPerfil(userId);
+    Mono&lt;List&lt;Pedido&gt;&gt; pedidosMono = pedidosClient.getRecientes(userId);
+    Mono&lt;Saldo&gt; saldoMono         = walletClient.getBalance(userId);
+
+    return Mono.zip(perfilMono, pedidosMono, saldoMono)
+               .map(tupla -&gt; new DashboardDTO(
+                   tupla.getT1(), // Perfil
+                   tupla.getT2(), // Pedidos
+                   tupla.getT3()  // Saldo
+               ));
+}</code></pre>
+                            </div>
+
+                            <!-- Caso 3: IoT con RxPY -->
+                            <div class="rx-card purple">
+                                <h4>3. Procesamiento de Telemetría IoT por Ventanas de Tiempo (<code>RxPY</code>)</h4>
+                                <p>Un sensor industrial que emite 100 lecturas por segundo puede colapsar una base de datos si se inserta cada evento individualmente. El operador <code>buffer_with_time</code> agrupa los eventos en ventanas temporales para calcular promedios y disparar alertas solo ante anomalías sostenidas:</p>
+<pre><code class="language-python">import rx
+from rx import operators as ops
+
+# sensor_stream emite lecturas continuas de temperatura en °C
+sensor_stream.pipe(
+    ops.buffer_with_time(5.0),                 # Agrupa lecturas cada 5 segundos
+    ops.filter(lambda lote: len(lote) &gt; 0),    # Descarta ventanas vacías
+    ops.map(lambda lote: sum(lote) / len(lote)), # Calcula temperatura promedio
+    ops.filter(lambda promedio: promedio &gt; 85.0) # Filtra sobrecalentamiento crítico
+).subscribe(
+    on_next=lambda temp: activar_alerta_planta(f"Alerta crítica: {temp:.1f} °C")
+)</code></pre>
+                            </div>
+
+                            <!-- Caso 4: Resiliencia en RxJava -->
+                            <div class="rx-card coral">
+                                <h4>4. Resiliencia en Red y Tolerancia a Fallos (<code>RxJava</code>)</h4>
+                                <p>En lugar de anidar bloques <code>try/catch</code> y contadores manuales de reintentos, la programación reactiva trata los errores como eventos de primera clase dentro del flujo, permitiendo combinar límites de tiempo, reintentos automáticos y respuestas de respaldo (<em>Fallback</em>):</p>
+<pre><code class="language-java">pasarelaPagos.procesarTransaccion(orden)
+    .timeout(2, TimeUnit.SECONDS)        // 1. Aborta si el servicio tarda &gt; 2s
+    .retry(3)                            // 2. Reintenta hasta 3 veces ante fallo transitorio
+    .onErrorReturn(error -&gt; {            // 3. Fallback seguro si persiste el error
+        colaContingencia.encolar(orden);
+        return EstadoPago.EN_VERIFICACION;
+    })
+    .subscribe(estado -&gt; actualizarPantallaCliente(estado));</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                    <hr>
                 </section>
-                <!-- end section -->
 
+                <!-- SECCIÓN 9: APLICACIONES -->
                 <section id="line9" class="section">
-
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Aplicaciones<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
 
                     <div class="row">
                         <div class="col-md-6">
-
                             <strong>Dominios de Aplicación:</strong>
-                            <p>Muchas empresas están utilizando esta forma de programación actualmente y con mucha razón. Como ya hemos señalado, permite crear aplicaciónes o sitios web de tal manera que ofrece una mejor experiencia de usuario. Resultados más suaves y rápidos provienen de este paradigma y hace que la interacción del usuario sea mucho mejor. Naturalmente, esto se traduce en clientes más felices y más ventas para el negocio.</p>
+                            <p>Muchas empresas están utilizando esta forma de programación actualmente y con mucha razón. Como ya hemos señalado, permite crear aplicaciones o sitios web de tal manera que ofrece una mejor experiencia de usuario. Resultados más suaves y rápidos provienen de este paradigma y hace que la interacción del usuario sea mucho mejor. Naturalmente, esto se traduce en clientes más felices y más ventas para el negocio.</p>
 
-                            <p>Compañías como <strong>Netflix</strong> llevan años aplicando la programación reactiva para mejorar el rendimiento de sus aplicaciones, superando las limitaciones nativas de múltiples lenguajes. Reactivex y otras librerías les proporcionó la pieza que necesitaban para realizar la orquestación de microservicios, la implementación del patrón <a href="https://martinfowler.com/bliki/CircuitBreaker.html"><strong>circuit breaker</strong></a> y demás mecanismos que permiten a sus desarrollos adoptar los principios descritos por el manifiesto reactivo.</p>
+                            <p>Compañías como <strong>Netflix</strong> llevan años aplicando la programación reactiva para mejorar el rendimiento de sus aplicaciones, superando las limitaciones nativas de múltiples lenguajes. Reactivex y otras librerías les proporcionó la pieza que necesitaban para realizar la orquestación de microservicios, la implementación del patrón <a href="https://martinfowler.com/bliki/CircuitBreaker.html" target="_blank"><strong>circuit breaker</strong></a> y demás mecanismos que permiten a sus desarrollos adoptar los principios descritos por el manifiesto reactivo.</p>
 
-                            <p> <strong>Capital One</strong> rediseñó su aplicación de préstamos para automóviles en torno a los principios Reactivos para simplificar la compra y financiación de automóviles en línea. Los clientes pueden navegar por más de cuatro millones de automóviles de más de 12.000 concesionarios y precalificar el financiamiento en segundos, sin afectar las puntuaciones de crédito.</p>
-                            <p> <strong>LinkedIn</strong> recurrió a los principios Reactivos para crear indicadores de presencia en tiempo real (indicadores en línea) para el medio billón de usuarios de su red social.</p>
-                            <p> <strong>Verizon Wireless</strong>, operadores de la red 4G LTE más grande en Estados Unidos, redujo los tiempos de respuesta a la mitad utilizando los principios de Reactive en la actualización de su sitio web de comercio electrónico que soporta 146 millones de suscriptores que manejan 2.500 millones de transacciones al año.</p>
-                            <p> <strong>Walmart Canada</strong> reconstruyó toda su aplicación web y pila móvil como un sistema Reactivo y vio un aumento del 20 por ciento en la conversión a ventas de tráfico web y un aumento del 98 por ciento en los pedidos móviles recortando los tiempos de carga de páginas en más de un tercio. </p>
-                            <p>En <strong>Tenea</strong>, empresa que se dedica a implantar soluciones de negocio a través de las nuevas tecnologías, están trabajando hace más de 5 años con tecnologías como ActiveMQ, RabittMQ, Fuse Enterprise (componentes OSGI), mongoDB, ElasticSearch o Solr y, por supuesto, en orientación a eventos y en programación reactiva. Concretamente, en su motor de reglas IoT TeneaRules, que han miniaturizado para que corra sobre hardware de dominio público low cost (TP-Llink, Xiaomi), sobre el open source OpenWrt y cuya sintaxis declarativa y funcional les permite programar comportamientos asociados a los eventos del entorno: ES_DE(NOCHE)= , ALARMA(ON)= ; PUERTA,PRINCIPAL(ABIERTA)=, etc. </p>
-                            <p><strong>Jafar Husain</strong>, Desarrollador Senior en el equipo de Interfaz de Usuario de TV en <strong> Netflix</strong> comenta lo siguiente:<br>
+                            <p><strong>Capital One</strong> rediseñó su aplicación de préstamos para automóviles en torno a los principios Reactivos para simplificar la compra y financiación de automóviles en línea. Los clientes pueden navegar por más de cuatro millones de automóviles de más de 12.000 concesionarios y precalificar el financiamiento en segundos, sin afectar las puntuaciones de crédito.</p>
+                            <p><strong>LinkedIn</strong> recurrió a los principios Reactivos para crear indicadores de presencia en tiempo real (indicadores en línea) para el medio billón de usuarios de su red social.</p>
+                            <p><strong>Verizon Wireless</strong>, operadores de la red 4G LTE más grande en Estados Unidos, redujo los tiempos de respuesta a la mitad utilizando los principios de Reactive en la actualización de su sitio web de comercio electrónico que soporta 146 millones de suscriptores que manejan 2.500 millones de transacciones al año.</p>
+                            <p><strong>Walmart Canada</strong> reconstruyó toda su aplicación web y pila móvil como un sistema Reactivo y vio un aumento del 20 por ciento en la conversión a ventas de tráfico web y un aumento del 98 por ciento en los pedidos móviles recortando los tiempos de carga de páginas en más de un tercio.</p>
+                            <p>En <strong>Tenea</strong>, empresa que se dedica a implantar soluciones de negocio a través de las nuevas tecnologías, están trabajando hace más de 5 años con tecnologías como ActiveMQ, RabittMQ, Fuse Enterprise (componentes OSGI), mongoDB, ElasticSearch o Solr y, por supuesto, en orientación a eventos y en programación reactiva. Concretamente, en su motor de reglas IoT TeneaRules, que han miniaturizado para que corra sobre hardware de dominio público low cost (TP-Llink, Xiaomi), sobre el open source OpenWrt y cuya sintaxis declarativa y funcional les permite programar comportamientos asociados a los eventos del entorno: ES_DE(NOCHE)= , ALARMA(ON)= ; PUERTA,PRINCIPAL(ABIERTA)=, etc.</p>
+                            <p><strong>Jafar Husain</strong>, Desarrollador Senior en el equipo de Interfaz de Usuario de TV en <strong>Netflix</strong> comenta lo siguiente:<br>
                                 <cite>"Over the last year, Netflix has reinvented our client-server interaction model. One of the key building blocks of our platform is Microsoft’s open-source Reactive Extensions library (Rx). Netflix is a big believer in the Rx model, because Rx has made it much easier for us to build complex asynchronous programs."</cite>
                             </p>
-                            <p>Husain También menciona que actualmente Netflix es de las pocas compañías que utiliza la programación reactiva tanto en el servidor como en el cliente, sin embargo, no son la única: <strong> Felipe Lima</strong>, Miembro del equipos de desarrollo de Android en <strong>Airbnb</strong>, menciona por qué decidieron inclinarse hacia la programación reactiva mediante RxJava:<br> <cite >" It’s easy to switch back and forth between threads. Its built right into the framework, Async can be very cumbersome and error-prone, and RxJava is one reason we you don’t need to do that anymore, and why you can compose different tasks together".</cite> </p>
-                            <p>
-                                <strong><a href="https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users" target="_blank">
-                                Discord
-                                </a></strong> logró escalar su plataforma para soportar más de 5 millones de usuarios concurrentes utilizando tecnologías orientadas a eventos y procesamiento asíncrono con <strong>Elixir</strong>. Gracias a este enfoque, Discord puede manejar en tiempo real millones de mensajes, notificaciones y actualizaciones de estado entre usuarios, un escenario donde los principios de la programación reactiva resultan fundamentales para reaccionar eficientemente a grandes flujos de eventos simultáneos.
-                                <br>
-                                
+                            <p>Husain también menciona que actualmente Netflix es de las pocas compañías que utiliza la programación reactiva tanto en el servidor como en el cliente, sin embargo, no son la única: <strong>Felipe Lima</strong>, Miembro del equipo de desarrollo de Android en <strong>Airbnb</strong>, menciona por qué decidieron inclinarse hacia la programación reactiva mediante RxJava:<br>
+                                <cite>"It’s easy to switch back and forth between threads. Its built right into the framework, Async can be very cumbersome and error-prone, and RxJava is one reason we you don’t need to do that anymore, and why you can compose different tasks together".</cite>
                             </p>
-
                             <p>
-                                <strong><a href="https://www.uber.com/co/en/blog/new-rider-app-architecture/" target="_blank">
-                                    Uber
-                                </a></strong> rediseñó la arquitectura de su aplicación para pasajeros utilizando un enfoque modular y basado en eventos que permite actualizar información en tiempo real como ubicaciones, rutas y estados del viaje. Este tipo de arquitectura comparte principios con la programación reactiva, ya que el sistema responde automáticamente a cambios continuos provenientes de múltiples servicios y dispositivos.
-                                <br>
-                                
+                                <strong><a href="https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users" target="_blank">Discord</a></strong> logró escalar su plataforma para soportar más de 5 millones de usuarios concurrentes utilizando tecnologías orientadas a eventos y procesamiento asíncrono con <strong>Elixir</strong>. Gracias a este enfoque, Discord puede manejar en tiempo real millones de mensajes, notificaciones y actualizaciones de estado entre usuarios, un escenario donde los principios de la programación reactiva resultan fundamentales para reaccionar eficientemente a grandes flujos de eventos simultáneos.
                             </p>
-
                             <p>
-                                <strong><a href="https://slack.engineering/flannel-an-application-level-edge-cache-to-make-slack-scale/" target="_blank">
-                                    Slack
-                                </a></strong> implementó soluciones de escalabilidad basadas en procesamiento distribuido y manejo eficiente de eventos para soportar millones de conexiones y mensajes simultáneos. Mediante sistemas de caché y comunicación en tiempo real, Slack optimiza la propagación de cambios y actualizaciones instantáneas entre usuarios, un comportamiento muy relacionado con los principios de la programación reactiva.
-                                <br>
-                                
+                                <strong><a href="https://www.uber.com/co/en/blog/new-rider-app-architecture/" target="_blank">Uber</a></strong> rediseñó la arquitectura de su aplicación para pasajeros utilizando un enfoque modular y basado en eventos que permite actualizar información en tiempo real como ubicaciones, rutas y estados del viaje. Este tipo de arquitectura comparte principios con la programación reactiva, ya que el sistema responde automáticamente a cambios continuos provenientes de múltiples servicios y dispositivos.
                             </p>
-                            <p>La programación reactiva se ha aplicado durante varios años en el <a href="http://reactivex.io/"><strong>Front-end</strong></a> Mediante el uso de cambios de estado en los diferentes componentes <a href="https://dev.to/petyosi/reactive-programming-for-react-developers-the-absolute-beginner-guide-5eeg">Reactive Programming for React Developers</a></p>
-                            <center><a href="http://reactivex.io/" data-rel="frontend"><img src="images/frontend.PNG" alt="Frontend en Reactivex" class="img-responsive img-thumbnail"></a>
-                                <figcaption>Uno de los principales usos de Recativex</figcaption>
-                            </center>
-
-
+                            <p>
+                                <strong><a href="https://slack.engineering/flannel-an-application-level-edge-cache-to-make-slack-scale/" target="_blank">Slack</a></strong> implementó soluciones de escalabilidad basadas en procesamiento distribuido y manejo eficiente de eventos para soportar millones de conexiones y mensajes simultáneos. Mediante sistemas de caché y comunicación en tiempo real, Slack optimiza la propagación de cambios y actualizaciones instantáneas entre usuarios, un comportamiento muy relacionado con los principios de la programación reactiva.
+                            </p>
+                            <p>La programación reactiva se ha aplicado durante varios años en el <a href="http://reactivex.io/" target="_blank"><strong>Front-end</strong></a> Mediante el uso de cambios de estado en los diferentes componentes <a href="https://dev.to/petyosi/reactive-programming-for-react-developers-the-absolute-beginner-guide-5eeg" target="_blank">Reactive Programming for React Developers</a></p>
+                            <div class="text-center">
+                                <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/frontend.PNG" alt="Frontend en Reactivex" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            </div>
                         </div>
+
                         <div class="col-md-6">
                             <strong>Algunas compañías que hacen uso de este Paradigma en sus productos:</strong>
-                            <center><a href="http://reactivex.io/" data-rel="frontend"><img src="images/compañias.PNG" alt="Compañias que usan RecativeX" class="img-responsive img-thumbnail"></a>
-                                <figcaption>Compañías como Netflix y Microsoft han apostado a este paradigma</figcaption>
-                            </center>
+                            <div class="text-center">
+                                <img src="https://ferestrepoca.github.io/paradigmas-de-programacion/reactive/reactive_teoria/images/compañias.PNG" alt="Compañias que usan ReactiveX" class="img-responsive img-thumbnail" onerror="this.style.display='none'">
+                            </div>
 
                             <strong>Fase monolito y evolución en la industria</strong>
-
                             <p>Tras un periodo de desarrollo de software, la empresa dispondrá de una plataforma que crecerá hasta donde el éxito le acompañe, incrementando la complejidad del ya sofisticado entorno. Tanto si la plataforma es Java, C#, PHP, Python o Perl, el desarrollo corre el riesgo de convertirse en un monolito difícil de mantener y evolucionar. Los procesos inicialmente simples tienden a cubrir cada vez más variantes, en función de las necesidades definidas por Dirección, Marketing o el propio Product Owner.</p>
-
                             <p>En una situación como esta la solución más adoptada por los Arquitectos de Desarrollo es la de evolucionar hacia una arquitectura:</p>
-
                             <ul>
-                                <li>    1.  Orientada a servicios. Cada servicio es una función sin estado que recibe una llamada y devuelve una respuesta.</li>
-
-                                <li>    2.  Orientada a microservicios. Es una evolución de la orientación a servicios. Como en el caso anterior los microservicios están coordinados a través de la ORQUESTACIÓN.</li>
-
-                                <li>    3.  Reactiva, funcional y orientada a microservicios, pero coordinados por COREOGRAFIA, y con la inferencia basada en eventos de negocio.</li>
+                                <li>1. Orientada a servicios. Cada servicio es una función sin estado que recibe una llamada y devuelve una respuesta.</li>
+                                <li>2. Orientada a microservicios. Es una evolución de la orientación a servicios. Como en el caso anterior los microservicios están coordinados a través de la ORQUESTACIÓN.</li>
+                                <li>3. Reactiva, funcional y orientada a microservicios, pero coordinados por COREOGRAFIA, y con la inferencia basada en eventos de negocio.</li>
                             </ul>
 
                             <strong>Arquitectura Reactiva Funcional</strong>
-
                             <p>La arquitectura reactiva funcional es aquella en la que la inferencia son los EVENTOS. En este caso no hablamos de eventos de sistema, como los subsistemas de ventanas de los entornos gráficos (X11, Windows o Gnome), sino por eventos de negocio.</p>
                             <p>La reactividad ha aparecido no solo en la parte servidora: Spring, Vert.x, ya que afecta a la arquitectura de ejecución, sino que ha entrado para instalarse de forma definitiva en la parte cliente con implementaciones en Javascript: Reactjs liberada por Facebook al mundo open, Bacon.js o RxJS.</p>
                             <p>La importancia para las empresas radica en que se puede crear funcionalidad a partir de cualquier evento que se genere: alta_cliente, baja_cliente, venta_producto, así como la gestión de las operaciones: rotura_stock, paquetes_fuera_stock_minimo, alta_empleado, fin_promocion, envio_urgente, etc.</p>
                             <p>Esto permitirá interceptar el flujo de datos, crear bases de datos/registros y/o funcionalidades que multiplican las capacidades digitales de la empresa, creando una nueva especie de empresas más flexibles, más adaptadas a los nuevos escenarios y, por tanto, más competitivas.</p>
-
                             <p>La solución, que ya documentan empresas como <strong>Nginx</strong> y otros fabricantes, es evolucionar de aplicaciones MONOLITO a microservicios reactivos y funcionales con un roadmap bien definido, que acople el día a día de la empresa con la introducción de la arquitectura reactiva que ya usan empresas como <strong>Netflix</strong> u otras muchas.</p>
-
                             <p>En definitiva, ya estamos en el momento de marcar el rumbo hacia estas nuevas herramientas y entornos de desarrollo.</p>
 
                             <strong>Aplicación en el backend: manejo de back-pressure</strong>
-
-                            <p>Se dice que existe <strong>back-pressure</strong> cuando una aplicación no es capaz de soportar una gran cantidad de datos por falta de recursos, la mayoria de veces este problema esta relacionado a la velocidad computacional (Se procesando las entradas mas rapido que las salidas), la programación reactiva ayuda a manejar este problema notificando al servicio que nos esta enviando datos cuando el servicio que los recibe se queda sin recursos.</p>
+                            <p>Se dice que existe <strong>back-pressure</strong> cuando una aplicación no es capaz de soportar una gran cantidad de datos por falta de recursos, la mayoría de veces este problema está relacionado a la velocidad computacional (Se procesan las entradas más rápido que las salidas), la programación reactiva ayuda a manejar este problema notificando al servicio que nos está enviando datos cuando el servicio que los recibe se queda sin recursos.</p>
 
                             <strong>Aplicación en interoperabilidad</strong>
-
-                            <p>El patrón Observer y los sistemas de suscripción y dispatchers son excepcionales en el manejo de mensajes de interoperabilidad entre sistemas y componentes de un mismo sistema</p>
-
+                            <p>El patrón Observer y los sistemas de suscripción y dispatchers son excepcionales en el manejo de mensajes de interoperabilidad entre sistemas y componentes de un mismo sistema.</p>
                             <p>Los mayores exponentes de esto son:</p>
-                        
                             <ul>
-                                <li><strong>Websockets:</strong> protocolo de suscripción a mensajes entre un servidor emisor y una aplicacion o componente receptor cuando hay mensajes para enviar en lugar de un polling por parte del receptor.</li>
-                                <li><strong>Server-side events:</strong> protocolo de suscripción en el cual un servidor central envia mensajes al generarse un evento dentro de este con el cual realiza un broadcast a los suscritos.</li>
+                                <li><strong>Websockets:</strong> protocolo de suscripción a mensajes entre un servidor emisor y una aplicación o componente receptor cuando hay mensajes para enviar en lugar de un polling por parte del receptor.</li>
+                                <li><strong>Server-side events:</strong> protocolo de suscripción en el cual un servidor central envía mensajes al generarse un evento dentro de este con el cual realiza un broadcast a los suscritos.</li>
                             </ul>
-                            
-                            <strong>¿Cuando usar la programación reactiva?</strong>
 
-                            <p>De manera general, la programación reactiva se implementa cuando una aplicación maneje un gran flujo de datos o tenga muchas fuentes de datos y que requiera de alguna manera la propagación de cambio en datos modulos y eventos., sin la programación reactiva estas aplicaciones pueden tener problemas relacionados a la sincronización de los datos y como se muestran en la interfaz grafica. Es comun usar la programación reactiva a la par con la programación orientada a objetos en casos donde la programación asincróna se vuelve dificil de entender y mantener. Es importante mencionar la concurrencia, tema en el cual partes de un programa son ejecutadas con cierta regularidad en desorden o en un orden parcial, estos se pueden comunicar entre ellos mientras se estan ejecutando, con la programación reactiva se mejora la concurrencia de las aplicaciones creando modelos asíncrono, no bloqueantes.</p>
+                            <strong>¿Cuándo usar la programación reactiva?</strong>
+                            <p>De manera general, la programación reactiva se implementa cuando una aplicación maneje un gran flujo de datos o tenga muchas fuentes de datos y que requiera de alguna manera la propagación de cambio en datos módulos y eventos; sin la programación reactiva estas aplicaciones pueden tener problemas relacionados a la sincronización de los datos y cómo se muestran en la interfaz gráfica. Es común usar la programación reactiva a la par con la programación orientada a objetos en casos donde la programación asíncrona se vuelve difícil de entender y mantener. Es importante mencionar la concurrencia, tema en el cual partes de un programa son ejecutadas con cierta regularidad en desorden o en un orden parcial, estos se pueden comunicar entre ellos mientras se están ejecutando; con la programación reactiva se mejora la concurrencia de las aplicaciones creando modelos asíncronos, no bloqueantes.</p>
 
                             <strong>Testing de Software</strong>
-
-                            <p><b>Mocks y Stubs Reactivos:</b> En lugar de utilizar mocks tradicionales que imitan comportamientos estáticos, 
-                                se pueden emplear mocks reactivos que emulen flujos de eventos dinámicos. Esto permite simular condiciones reales 
-                                y complejas de manera más cercana.</p>
-
-                            <p><b>Testing de Streams y Flujos de Datos:</b> Dado que la FRP se centra en la manipulación de flujos de datos continuos, 
-                                es útil para probar cómo los programas reaccionan a cambios en estos flujos. Los frameworks y herramientas diseñados para FRP
-                                 facilitan la creación y manipulación de estos flujos durante el testing.</p>
-
-                            <p><b>Propiedades y Leyes de Comportamiento:</b> La FRP promueve el diseño de programas en términos de propiedades y leyes de 
-                                comportamiento, en lugar de pruebas unitarias tradicionales. Esto facilita la especificación y verificación de comportamientos
-                                 complejos a lo largo del tiempo.</p>
-
-                            <p><b>Testing de Interacciones Complejas:</b> En aplicaciones donde múltiples eventos y estados deben coordinarse de manera precisa,
-                                 la FRP proporciona herramientas para modelar y verificar estas interacciones de manera declarativa y concisa.</p>
-
-                            <p><b>Simulación de Entornos Dinámicos:</b> Al simular entornos dinámicos y eventos impredecibles, la FRP puede ayudar a asegurar que
-                                 los programas reaccionen de manera correcta y predecible ante situaciones reales.</p>
-
+                            <p><b>Mocks y Stubs Reactivos:</b> En lugar de utilizar mocks tradicionales que imitan comportamientos estáticos, se pueden emplear mocks reactivos que emulen flujos de eventos dinámicos. Esto permite simular condiciones reales y complejas de manera más cercana.</p>
+                            <p><b>Testing de Streams y Flujos de Datos:</b> Dado que la FRP se centra en la manipulación de flujos de datos continuos, es útil para probar cómo los programas reaccionan a cambios en estos flujos. Los frameworks y herramientas diseñados para FRP facilitan la creación y manipulación de estos flujos durante el testing.</p>
+                            <p><b>Propiedades y Leyes de Comportamiento:</b> La FRP promueve el diseño de programas en términos de propiedades y leyes de comportamiento, en lugar de pruebas unitarias tradicionales. Esto facilita la especificación y verificación de comportamientos complejos a lo largo del tiempo.</p>
+                            <p><b>Testing de Interacciones Complejas:</b> En aplicaciones donde múltiples eventos y estados deben coordinarse de manera precisa, la FRP proporciona herramientas para modelar y verificar estas interacciones de manera declarativa y concisa.</p>
+                            <p><b>Simulación de Entornos Dinámicos:</b> Al simular entornos dinámicos y eventos impredecibles, la FRP puede ayudar a asegurar que los programas reaccionen de manera correcta y predecible ante situaciones reales.</p>
 
                             <strong>Algunos casos de uso moderno</strong>
-
                             <ul>
-                                <li>    - Aplicaciones de IOT en donde se crean eventos que luego controlan procesos reales o transacciones de negocios.</li>
-
-                                <li>    - Aplicaciones que recogen y monitorean elementos de datos o actividades de una red.</li>
-
-                                <li>    - Aplicaciones que requieran alta interacción usuario-a-usuario donde cada acción debe ser procesada e interpretada como lo son los videojuegos o las redes sociales.</li>
-
-                                <li>    - Comunicación entre aplicaciones, particularmente que realicen analisis estadistico que monitoree cambios y realize eventos al detectar estos cambios.</li>
-
+                                <li>- Aplicaciones de IOT en donde se crean eventos que luego controlan procesos reales o transacciones de negocios.</li>
+                                <li>- Aplicaciones que recogen y monitorean elementos de datos o actividades de una red.</li>
+                                <li>- Aplicaciones que requieran alta interacción usuario-a-usuario donde cada acción debe ser procesada e interpretada como lo son los videojuegos o las redes sociales.</li>
+                                <li>- Comunicación entre aplicaciones, particularmente que realicen análisis estadístico que monitoree cambios y realice eventos al detectar estos cambios.</li>
                             </ul>
+                        </div>
+                    </div>
+
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h3 id="line9_signals" class="dark-text">Evolución Contemporánea: Reactividad Granular con <em>Signals</em></h3>
+                            <p>En el desarrollo frontend moderno, la programación reactiva ha evolucionado hacia una <strong>reactividad de grano fino (<em>Fine-Grained Reactivity</em>)</strong> mediante el patrón <strong>Signals</strong> (adoptado nativamente por frameworks como <strong>SolidJS</strong>, <strong>Angular Signals</strong>, <strong>Vue Refs</strong>, <strong>Preact</strong> y <strong>Svelte 5 Runes</strong>):</p>
+                            <div class="rx-card">
+                                <ul style="margin-bottom:0;">
+                                    <li><strong>¿Cómo funcionan los Signals?</strong> A diferencia de los Streams basados en eventos discretos (<code>RxJS</code>), un <em>Signal</em> es un contenedor de estado síncrono que rastrea automáticamente qué expresiones o componentes lo leen.</li>
+                                    <li><strong>Actualización quirúrgica del DOM:</strong> Cuando el valor de un Signal cambia, solo se recalculan las dependencias exactas que lo consumen, eliminando la necesidad de volver a renderizar árboles completos de componentes o comparar un <em>Virtual DOM</em>.</li>
+                                    <li><strong>Complementariedad con Streams:</strong> Hoy en día se combinan ambos enfoques: <strong>Streams (RxJS)</strong> para coordinar eventos complejos en el tiempo (websockets, debounce, peticiones HTTP) y <strong>Signals</strong> para gestionar el estado síncrono de la interfaz de usuario.</li>
+                                </ul>
+                            </div>
+
+                            <figure class="svg-diagram-box">
+                                <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif">
+                                    <!-- Streams -->
+                                    <rect x="10" y="10" width="355" height="170" rx="8" fill="none" stroke="var(--accent-primary)" stroke-width="1.5"/>
+                                    <text x="187" y="34" text-anchor="middle" fill="var(--accent-primary)" font-size="13.5" font-weight="700">STREAMS (Flujo de Eventos en el Tiempo)</text>
+                                    <rect x="26" y="76" width="70" height="36" rx="6" fill="var(--bg-body)" stroke="var(--accent-primary)"/>
+                                    <text x="61" y="98" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="700">Evento</text>
+                                    <line x1="96" y1="94" x2="122" y2="94" stroke="var(--text-muted)" stroke-width="2"/>
+                                    <rect x="122" y="76" width="110" height="36" rx="6" fill="var(--accent-primary)"/>
+                                    <text x="177" y="98" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">pipe(op1, op2)</text>
+                                    <line x1="232" y1="94" x2="258" y2="94" stroke="var(--text-muted)" stroke-width="2"/>
+                                    <rect x="258" y="76" width="90" height="36" rx="6" fill="var(--bg-body)" stroke="var(--accent-green)"/>
+                                    <text x="303" y="98" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="700">Subscriber</text>
+                                    <text x="187" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="11">Ideal para HTTP, WebSockets, debounce y concurrencia</text>
+
+                                    <!-- Signals -->
+                                    <rect x="395" y="10" width="355" height="170" rx="8" fill="none" stroke="var(--accent-secondary)" stroke-width="1.5"/>
+                                    <text x="572" y="34" text-anchor="middle" fill="var(--accent-secondary)" font-size="13.5" font-weight="700">SIGNALS (Grafo de Estado Granular)</text>
+                                    <circle cx="445" cy="72" r="22" fill="var(--accent-secondary)"/><text x="445" y="76" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">sig A</text>
+                                    <circle cx="445" cy="126" r="22" fill="var(--accent-secondary)"/><text x="445" y="130" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">sig B</text>
+                                    <line x1="467" y1="76" x2="532" y2="96" stroke="var(--text-muted)" stroke-width="2"/>
+                                    <line x1="467" y1="122" x2="532" y2="102" stroke="var(--text-muted)" stroke-width="2"/>
+                                    <rect x="532" y="80" width="88" height="38" rx="6" fill="var(--accent-green)"/>
+                                    <text x="576" y="103" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">computed()</text>
+                                    <line x1="620" y1="99" x2="648" y2="99" stroke="var(--text-muted)" stroke-width="2"/>
+                                    <rect x="648" y="80" width="86" height="38" rx="6" fill="var(--bg-body)" stroke="var(--accent-green)"/>
+                                    <text x="691" y="103" text-anchor="middle" fill="var(--text-heading)" font-size="11" font-weight="700">Nodo DOM</text>
+                                    <text x="572" y="156" text-anchor="middle" fill="var(--text-muted)" font-size="11">Actualiza solo el nodo exacto sin re-renderizar todo</text>
+                                </svg>
+                                <figcaption>Complementariedad entre flujos asíncronos (Streams) y estado reactivo síncrono (Signals).</figcaption>
+                            </figure>
 
                         </div>
                     </div>
-                    <!-- end row -->
                 </section>
-                <!-- end section -->
+
+                <!-- SECCIÓN 10: REFERENCIAS -->
                 <section id="line10" class="section">
                     <div class="row">
                         <div class="col-md-12 left-align">
                             <h2 class="dark-text">Referencias<hr></h2>
                         </div>
-                        <!-- end col -->
                     </div>
-                    <!-- end row -->
                     <div class="row">
                         <div class="col-md-12">
-
-
-
-
-
                             <ul>
-                                <li>1. <a href="http://reactivex.io/languages.html">ReactiveX</a></li>
-                                <li>2. <a href="https://colab.research.google.com/drive/19SeUjUM_AYaxhGB-qintY822lC9NO1La?usp=sharing">Codigo RxPY</a> </li>
-                                <li>3. <a href="https://www.tutorialspoint.com/rxpy/rxpy_quick_guide.htm">Mas Ejemplos RxPy</a></li>
-                                <li>4. <a href="https://www.baeldung.com/rx-java">RxJava</a></li>
-                                <li>5. <a href="https://www.toptal.com/android/functional-reactive-android-rxjava">RxJava Android</a></li>
-                                <li>6. <a href="https://www.amazon.com/-/es/Luca-Mezzalira-ebook/dp/B077GCMHNS">Front-End Reactive Architectures de Luca Mezzalira</a></li>
-                                <li>7. <a href="https://go.lightbend.com/reactive-microservices-architecture-design-principles-for-distributed-systems-oreilly">Reactive Microservices Architecture de Jonas Bonér</a></li>
-                                <li>8. <a href="https://www.amazon.es/Reactive-Systems-Architecture-Jan-Machacek/dp/1491980710">Reactive Systems Architecture de Jan Machacek, Martin Zapletal, Michal Janousek , Anirvan Chakraborty</a></li>
-                                <li>9. <a href="https://podcasts.apple.com/tt/podcast/reactive-architecture-patterns-debate/id1487784619?i=1000460072673&l=fr">GSAS: Reactive Architecture Patterns Debate</a></li>
-                                <li>10. <a href="https://www.youtube.com/watch?v=OPhQvG1-32k">What is a Reactive Application? • Panel Debate</a></li>
-                                <li>11. <a href="https://www.youtube.com/watch?v=RuHkNGrwD5o">Reactive Systems: 21st Architecture for 21st Century Systems by Dave Farley</a></li>
-                                <li>12. <a href="https://refactoring.guru/es/design-patterns/observer">Patrón Observer</a></li>
-                                <li>13. <a href="https://profile.es/blog/que-es-la-programacion-reactiva-una-introduccion/#:~:text=La%20programaci%C3%B3n%20reactiva%20es%20un,o%20infinitos%20de%20manera%20as%C3%ADncrona.&text=Orientados%20a%20mensajes%3A%20minimizan%20el,de%20mensajes%20de%20manera%20as%C3%ADncrona">¿Qué es la programación reactiva? Una introducción</a></li>
-                                <li>14. <a href="https://www.lightbend.com/white-papers-and-reports/reactive-programming-versus-reactive-systems">Reactive Programming versus Reactive Systems | White Paper | Lightbend</a></li>
-                                <li>15. <a href="https://developer.ibm.com/articles/defining-the-term-reactive/">Defining the term 'reactive'</a></li>
-                                <li>16. <a href="https://dzone.com/articles/what-are-reactive-streams-in-java">What Are Reactive Streams in Java?</a></li>
-                                <li>17. <a href="https://spring.io/blog/2016/06/07/notes-on-reactive-programming-part-i-the-reactive-landscape">Notes on Reactive Programming</a></li>
-                                <li>18. <a href="https://akarnokd.blogspot.com/2016/03/operator-fusion-part-1.html">Generations of reactive classification</a></li>
-                                <li>19. <a href="https://itnext.io/demystifying-functional-reactive-programming-67767dbe520b">Demystifying Functional Reactive Programming</a></li>
-                                <li>20. <a href="https://netflixtechblog.com/reactive-programming-in-the-netflix-api-with-rxjava-7811c3a1496a">Reactive Programming in the Netflix API with RxJava</a></li>
-                                <li>21. <a href="https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users">Cómo Discord escaló Elixir a 5 000 000 de usuarios simultáneos</a></li>
-                                <li>22. <a href="https://www.uber.com/co/en/blog/new-rider-app-architecture/">Engineering the Architecture Behind Ubers New Rider App</a></li>
-                                <li>23. <a href="https://slack.engineering/flannel-an-application-level-edge-cache-to-make-slack-scale/">Flannel: An Application-Level Edge Cache to Make Slack Scale</a></li>
-                                <li>24. <a href="https://ed.team/blog/que-es-la-programacion-reactiva-y-como-funciona">¿Qué es la programación reactiva y cómo funciona?</a></li>
-                                <li>25. <a href="https://profile.es/blog/que-es-la-programacion-reactiva-una-introduccion/">¿Qué es la Programación Reactiva? Una introducción</a></li>
+                                <li>1. <a href="http://reactivex.io/languages.html" target="_blank">ReactiveX</a></li>
+                                <li>2. <a href="https://colab.research.google.com/drive/19SeUjUM_AYaxhGB-qintY822lC9NO1La?usp=sharing" target="_blank">Codigo RxPY</a></li>
+                                <li>3. <a href="https://www.tutorialspoint.com/rxpy/rxpy_quick_guide.htm" target="_blank">Mas Ejemplos RxPy</a></li>
+                                <li>4. <a href="https://www.baeldung.com/rx-java" target="_blank">RxJava</a></li>
+                                <li>5. <a href="https://www.toptal.com/android/functional-reactive-android-rxjava" target="_blank">RxJava Android</a></li>
+                                <li>6. <a href="https://www.amazon.com/-/es/Luca-Mezzalira-ebook/dp/B077GCMHNS" target="_blank">Front-End Reactive Architectures de Luca Mezzalira</a></li>
+                                <li>7. <a href="https://go.lightbend.com/reactive-microservices-architecture-design-principles-for-distributed-systems-oreilly" target="_blank">Reactive Microservices Architecture de Jonas Bonér</a></li>
+                                <li>8. <a href="https://www.amazon.es/Reactive-Systems-Architecture-Jan-Machacek/dp/1491980710" target="_blank">Reactive Systems Architecture de Jan Machacek, Martin Zapletal, Michal Janousek, Anirvan Chakraborty</a></li>
+                                <li>9. <a href="https://podcasts.apple.com/tt/podcast/reactive-architecture-patterns-debate/id1487784619?i=1000460072673&l=fr" target="_blank">GSAS: Reactive Architecture Patterns Debate</a></li>
+                                <li>10. <a href="https://www.youtube.com/watch?v=OPhQvG1-32k" target="_blank">What is a Reactive Application? • Panel Debate</a></li>
+                                <li>11. <a href="https://www.youtube.com/watch?v=RuHkNGrwD5o" target="_blank">Reactive Systems: 21st Architecture for 21st Century Systems by Dave Farley</a></li>
+                                <li>12. <a href="https://refactoring.guru/es/design-patterns/observer" target="_blank">Patrón Observer</a></li>
+                                <li>13. <a href="https://profile.es/blog/que-es-la-programacion-reactiva-una-introduccion/" target="_blank">¿Qué es la programación reactiva? Una introducción</a></li>
+                                <li>14. <a href="https://www.lightbend.com/white-papers-and-reports/reactive-programming-versus-reactive-systems" target="_blank">Reactive Programming versus Reactive Systems | White Paper | Lightbend</a></li>
+                                <li>15. <a href="https://developer.ibm.com/articles/defining-the-term-reactive/" target="_blank">Defining the term 'reactive'</a></li>
+                                <li>16. <a href="https://dzone.com/articles/what-are-reactive-streams-in-java" target="_blank">What Are Reactive Streams in Java?</a></li>
+                                <li>17. <a href="https://spring.io/blog/2016/06/07/notes-on-reactive-programming-part-i-the-reactive-landscape" target="_blank">Notes on Reactive Programming</a></li>
+                                <li>18. <a href="https://akarnokd.blogspot.com/2016/03/operator-fusion-part-1.html" target="_blank">Generations of reactive classification</a></li>
+                                <li>19. <a href="https://itnext.io/demystifying-functional-reactive-programming-67767dbe520b" target="_blank">Demystifying Functional Reactive Programming</a></li>
+                                <li>20. <a href="https://netflixtechblog.com/reactive-programming-in-the-netflix-api-with-rxjava-7811c3a1496a" target="_blank">Reactive Programming in the Netflix API with RxJava</a></li>
+                                <li>21. <a href="https://discord.com/blog/how-discord-scaled-elixir-to-5-000-000-concurrent-users" target="_blank">Cómo Discord escaló Elixir a 5 000 000 de usuarios simultáneos</a></li>
+                                <li>22. <a href="https://www.uber.com/co/en/blog/new-rider-app-architecture/" target="_blank">Engineering the Architecture Behind Ubers New Rider App</a></li>
+                                <li>23. <a href="https://slack.engineering/flannel-an-application-level-edge-cache-to-make-slack-scale/" target="_blank">Flannel: An Application-Level Edge Cache to Make Slack Scale</a></li>
+                                <li>24. <a href="https://ed.team/blog/que-es-la-programacion-reactiva-y-como-funciona" target="_blank">¿Qué es la programación reactiva y cómo funciona?</a></li>
+                                <li>25. <a href="https://www.reactive-streams.org/" target="_blank">Reactive Streams Specification (JVM &amp; JavaScript)</a></li>
+                                <li>26. <a href="https://rxmarbles.com/" target="_blank">RxMarbles: Interactive Diagrams of Rx Observables</a></li>
                             </ul>
-
                         </div>
                     </div>
-                    <!-- end row -->
+                    <div class="big-title text-center" style="margin-top: 30px;">
+                                            <h2 style="margin-top: 0;">Programación Reactiva</h2>
+                                            <p class="lead" style="font-size: 16px; margin-top: 10px;">
+                                                <strong>Universidad Nacional de Colombia - Sede Bogotá</strong><br>
+                                                Lenguajes de Programación — Profesor: Felipe Restrepo Calle
+                                            </p>
+                                            <div style="background: var(--bg-body); border: 1px solid var(--border-color); border-radius: 8px; display: inline-block; padding: 15px 30px; margin-top: 15px;">
+                                                <h4 style="margin-top: 0; margin-bottom: 8px; color: var(--text-heading);">Integrantes del Grupo:</h4>
+                                                <ul style="list-style: none; padding-left: 0; margin-bottom: 0; line-height: 1.8;">
+                                                    <li><strong>Arnold Oswaldo Acosta Ortega</strong> — <code>aracosta@unal.edu.co</code></li>
+                                                    <li><strong>Kevin Andrés Dussán Ruiz</strong> — <code>kdussanr@unal.edu.co</code></li>
+                                                    <li><strong>Sergio Tovar Vásquez</strong> — <code>setovarv@unal.edu.co</code></li>
+                                                    <li><strong>Brayan Exneyder Galíndez Toro</strong> — <code>bgalindez@unal.edu.co</code></li>
+                                                    <li><strong>Cristian Camilo Castillo Meneses</strong> — <code>crcastillo@unal.edu.co</code></li>
+                                                </ul>
+                                            </div>
+                                        </div>
                 </section>
-                <!-- end section -->
 
-                <!-- end section -->
             </div>
-            <!-- // end .col -->
         </div>
-        <!-- // end .row -->
     </div>
-    <!-- // end container -->
 </div>
-<!-- end wrapper -->
-<script src="js/jquery.min.js"></script>
-<script src="js/bootstrap.min.js"></script>
-<script src="js/retina.js"></script>
-<script src="js/jquery.fitvids.js"></script>
-<script src="js/wow.js"></script>
-<script src="js/jquery.prettyPhoto.js"></script>
-<!-- CUSTOM PLUGINS -->
-<script src="js/custom.js"></script>
-<script src="js/main.js"></script>
-<script src="js/syntax-highlighter/scripts/shCore.js"></script>
-<script src="js/syntax-highlighter/scripts/shBrushXml.js"></script>
-<script src="js/syntax-highlighter/scripts/shBrushCss.js"></script>
-<script src="js/syntax-highlighter/scripts/shBrushJScript.js"></script>
-<script src="//cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.0.1/build/highlight.min.js"></script>
+
+<!-- Scripts CDN (jQuery, Bootstrap, Highlight.js) -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
+
+<script>
+    // Botón volver arriba
+    var mybutton = document.getElementById("myBtn");
+    window.onscroll = function() {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.display = "block";
+        } else {
+            mybutton.style.display = "none";
+        }
+    };
+    function topFunction() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // Alternar modo claro / oscuro
+        document.querySelector('#mode').addEventListener('click', function() {
+            document.querySelector('html').classList.toggle('dark');
+        });
+
+        // 1. Simulador Interactivo de Diagrama de Mármol
+        let mCount = 1;
+        let mClosed = false;
+        const inLane = document.getElementById('marbleInLane');
+        const outLane = document.getElementById('marbleOutLane');
+
+        function addMarble(lane, text, type) {
+            const ball = document.createElement('span');
+            ball.className = 'marble-ball ' + type;
+            ball.textContent = text;
+            lane.appendChild(ball);
+            lane.scrollLeft = lane.scrollWidth;
+        }
+
+        document.getElementById('btnMarbleNext').addEventListener('click', function() {
+            if (mClosed) return;
+            const val = mCount++;
+            addMarble(inLane, val, 'in');
+            if (val % 2 === 1) {
+                setTimeout(function() {
+                    if (!mClosed) addMarble(outLane, val * 10, 'out');
+                }, 180);
+            }
+        });
+
+        document.getElementById('btnMarbleErr').addEventListener('click', function() {
+            if (mClosed) return;
+            mClosed = true;
+            addMarble(inLane, 'X', 'err');
+            setTimeout(function() { addMarble(outLane, 'X', 'err'); }, 180);
+        });
+
+        document.getElementById('btnMarbleDone').addEventListener('click', function() {
+            if (mClosed) return;
+            mClosed = true;
+            addMarble(inLane, '', 'done');
+            setTimeout(function() { addMarble(outLane, '', 'done'); }, 180);
+        });
+
+        document.getElementById('btnMarbleReset').addEventListener('click', function() {
+            mCount = 1;
+            mClosed = false;
+            inLane.innerHTML = '';
+            outLane.innerHTML = '';
+        });
+
+        // 2. Simulador Interactivo de Debounce + Filter + DistinctUntilChanged
+        const searchInput = document.getElementById('liveDebounceInput');
+        const searchLog = document.getElementById('liveDebounceLog');
+        let debounceTimer = null;
+        let lastQuery = '';
+
+        function appendSearchLog(msg, color) {
+            const line = document.createElement('div');
+            line.style.color = color || '#cbd5e1';
+            line.textContent = msg;
+            searchLog.appendChild(line);
+            searchLog.scrollTop = searchLog.scrollHeight;
+        }
+
+        searchInput.addEventListener('input', function(e) {
+            const val = e.target.value.trim();
+            appendSearchLog('[input] Evento emitido: "' + val + '"', '#94a3b8');
+
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(function() {
+                if (val.length < 3) {
+                    appendSearchLog('  ↳ [filter] Descartado (longitud < 3 caracteres)', '#fbbf24');
+                    return;
+                }
+                if (val === lastQuery) {
+                    appendSearchLog('  ↳ [distinctUntilChanged] Descartado (valor repetido)', '#a78bfa');
+                    return;
+                }
+                lastQuery = val;
+                appendSearchLog('  ✅ [switchMap -> HTTP] Ejecutando búsqueda: "/api/productos?q=' + val + '"', '#2dd4bf');
+            }, 300);
+        });
+    });
+</script>
 </body>
 </html>
