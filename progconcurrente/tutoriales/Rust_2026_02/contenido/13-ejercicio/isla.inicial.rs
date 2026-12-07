@@ -44,6 +44,8 @@ fn main() {
             *contador.lock().unwrap() += plano.len();
         }));
     }
+    for hilo in hilos {
+    }
     println!("Bloques puestos: {}", contador.lock().unwrap());
 
     // Al final, el personaje camina hasta la casa.

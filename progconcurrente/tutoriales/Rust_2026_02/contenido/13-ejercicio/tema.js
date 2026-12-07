@@ -22,14 +22,14 @@ export default {
       conApoyo: true,
       sinSolucion: true, // tiene premio, así que la solución no se publica
       errorEsperado: "E0004",
-      enunciado: `Este programa construye una isla flotante, con casa y noche de velitas, usando cuatro hilos, pero tiene <b>5 errores</b>. Corrígelos hasta que aparezca completa. Ojo: uno de ellos no lo detecta el compilador.`,
+      enunciado: `Este programa construye una isla flotante, con casa y noche de velitas, usando cuatro hilos, pero tiene <b>5 errores</b>. Corrígelos hasta que aparezca completa. Ojo: uno de ellos no impide que el programa compile.`,
       // Cada pista se escribe como comentario encima de la línea que contiene "linea".
       pistasEnCodigo: [
         { linea: "bloques = 0", texto: "aquí hay un error.\nRepasa variables (diapositiva 14)." },
         { linea: "match parte", texto: "a esta parte le falta algo.\nRepasa enums y match (diapositiva 23)." },
         { linea: "fn construir", texto: "aquí y donde se usa hay un error.\nRepasa dueños y préstamos (diapositivas 26 y 27)." },
         { linea: "thread::spawn", texto: "antes de crear el hilo falta algo.\nRepasa cómo compartir datos (diapositiva 39)." },
-        { linea: "println!", texto: "antes de llegar aquí falta algo.\nRepasa los hilos (diapositiva 38)." },
+        { linea: "for hilo", texto: "dentro de este ciclo falta algo.\nRepasa los hilos (diapositiva 38)." },
       ],
       noche: true,
       velocidad: 85,
