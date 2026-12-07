@@ -10,7 +10,9 @@ export async function cargarTemas(leerTexto = leerConFetch) {
     const tema = (await import(new URL("tema.js", base))).default;
     for (const reto of tema.retos ?? []) {
       reto.inicial = await leerTexto(new URL(`${reto.archivo}.inicial.rs`, base));
-      reto.solucion = await leerTexto(new URL(`${reto.archivo}.solucion.rs`, base));
+      // Código Rust ya listo que se pega junto con el preludio.
+      if (reto.conApoyo) reto.apoyo = await leerTexto(new URL(`${reto.archivo}.apoyo.rs`, base));
+      if (!reto.sinSolucion) reto.solucion = await leerTexto(new URL(`${reto.archivo}.solucion.rs`, base));
     }
     temas.push({ carpeta, ...tema });
   }

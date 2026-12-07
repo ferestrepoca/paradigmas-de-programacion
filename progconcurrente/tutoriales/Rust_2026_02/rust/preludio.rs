@@ -20,6 +20,17 @@ enum Bloque {
     Oro,
     Nieve,
     Lava,
+    // Los del ejercicio final.
+    Cuarzo,
+    Teja,
+    Amarillo,
+    Azul,
+    Rojo,
+    Liana,
+    Flor,
+    Poste,
+    Farol,
+    Vela,
 }
 
 /// Pone un bloque en (x, y, z). Si ya había uno, lo reemplaza.

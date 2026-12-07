@@ -105,7 +105,7 @@ export function crearReto(reto, { numero, lado, escena, preludio, backend, irAlS
 
     let resultado;
     try {
-      const codigo = unirConPreludio(editor.getValue(), preludio, inicial);
+      const codigo = unirConPreludio(editor.getValue(), preludio + (reto.apoyo ?? ""), inicial);
       resultado = await ejecutar(codigo, backend());
     } catch (error) {
       escribirConsola(consola, [{ texto: `No se pudo conectar con el backend.\n${error.message}`, clase: "linea-error" }]);
@@ -150,7 +150,24 @@ export function crearReto(reto, { numero, lado, escena, preludio, backend, irAlS
     consola.scrollTop = 0;
   }
 
+  // Pista como comentario dentro del código, encima de la línea donde hay que mirar.
+  function abrirPistaEnCodigo() {
+    const pistas = reto.pistasEnCodigo;
+    if (pistasAbiertas >= pistas.length) return;
+    const { linea, texto } = pistas[pistasAbiertas++];
+    const lineas = editor.getValue().split("\n");
+    const numero = Math.max(0, lineas.findIndex((l) => l.includes(linea)));
+    const sangria = lineas[numero].match(/^\s*/)[0];
+    const comentario = `PISTA ${pistasAbiertas}: ${texto}`.split("\n"); // una línea por renglón
+    editor.replaceRange(comentario.map((c) => `${sangria}// ${c}\n`).join(""), { line: numero, ch: 0 });
+    comentario.forEach((_, i) => editor.addLineClass(numero + i, "background", "linea-pista"));
+    editor.scrollIntoView({ line: numero, ch: 0 }, 120);
+    $(".pista").textContent = `Pista ${pistasAbiertas} de ${pistas.length}`;
+    $(".pista").disabled = pistasAbiertas === pistas.length;
+  }
+
   function abrirPista() {
+    if (reto.pistasEnCodigo) return abrirPistaEnCodigo();
     if (pistasAbiertas >= reto.pistas.length) return;
     const li = document.createElement("li");
     li.innerHTML = reto.pistas[pistasAbiertas++];
@@ -163,6 +180,11 @@ export function crearReto(reto, { numero, lado, escena, preludio, backend, irAlS
     if (!confirm("¿Volver al código inicial? Se pierde lo que escribiste.")) return;
     editor.setValue(reto.inicial);
     progreso.borrarCodigo(reto.id);
+    if (reto.pistasEnCodigo) {
+      pistasAbiertas = 0; // al reiniciar se borran los comentarios
+      $(".pista").textContent = "Pista";
+      $(".pista").disabled = false;
+    }
     ultimoMundo = new Mundo(inicial);
     escena.mostrar(ultimoMundo);
     consola.innerHTML = "";
@@ -191,11 +213,12 @@ export function crearReto(reto, { numero, lado, escena, preludio, backend, irAlS
   function activar() {
     if (!editor) crearEditor();
     editor.refresh();
-    const velocidad = progreso.opcion("velocidad", 50);
+    const velocidad = reto.velocidad ?? progreso.opcion("velocidad", 50);
     $(".velocidad").value = velocidad;
     escena.velocidad = bloquesPorSegundo(velocidad);
     colorearPorHilo(Boolean(reto.colorPorHilo));
     escena.montar($(".lienzo"), (texto) => ($(".coordenadas").textContent = texto));
+    escena.ponerNoche(Boolean(reto.noche));
     escena.mirar(reto.camara ?? CAMARA_POR_DEFECTO);
     escena.mostrar(ultimoMundo);
   }

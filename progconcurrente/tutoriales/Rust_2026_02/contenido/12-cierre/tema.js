@@ -65,11 +65,5 @@ export default {
       ],
       pie: `Este tutorial queda publicado con todos los retos para practicar: <b>thankstochatgpt.github.io/tutorial-rust-cubos</b>`,
     },
-    {
-      tipo: "portada",
-      titulo: "Gracias",
-      subtitulo: "¿Preguntas?",
-      integrantes: ["Kevin, Victor, Keynes, Daniel y Jonathan"],
-    },
   ],
 };

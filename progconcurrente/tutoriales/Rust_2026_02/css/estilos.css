@@ -812,6 +812,33 @@ img.claro {
   margin: 0.15em 0 0;
 }
 
+/* Pistas escritas dentro del código */
+.linea-pista {
+  background: #e5b85c2b;
+}
+
+/* ---------- Galería ---------- */
+
+.galeria h2 {
+  text-align: center;
+  font-size: 3em;
+}
+
+.galeria-fila {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1em;
+}
+
+.galeria-fila img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  padding: 0.6em;
+  background: #fff;
+  border-radius: 14px;
+}
+
 /* ---------- La sopa (préstamos) ---------- */
 
 .sopa.teoria {

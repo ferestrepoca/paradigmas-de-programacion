@@ -14,4 +14,6 @@ export const TEMAS = [
   "10-concurrencia",
   "11-horizon",
   "12-cierre",
+  "13-ejercicio",
+  "14-gracias",
 ];

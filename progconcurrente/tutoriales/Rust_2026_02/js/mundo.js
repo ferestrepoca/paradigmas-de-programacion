@@ -4,6 +4,7 @@
 export const TIPOS_DE_BLOQUE = [
   "Pasto", "Tierra", "Piedra", "Arena", "Agua", "Madera",
   "Hojas", "Vidrio", "Ladrillo", "Oro", "Nieve", "Lava",
+  "Cuarzo", "Teja", "Amarillo", "Azul", "Rojo", "Liana", "Flor", "Poste", "Farol", "Vela",
 ];
 
 const clave = (x, y, z) => `${x},${y},${z}`;

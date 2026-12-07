@@ -11,6 +11,16 @@ const CARAS = {
   Pasto: ["pasto_arriba", "pasto_lado", "tierra"],
   Madera: ["madera_arriba", "madera_lado", "madera_arriba"],
 };
+// Bloques que no llenan todo el cubo: [ancho, alto]. Se apoyan en el piso.
+const DELGADOS = { Liana: [0.45, 1], Flor: [0.35, 0.45], Poste: [0.25, 1], Farol: [0.4, 0.5], Vela: [0.26, 0.5] };
+const TEXTURAS = { Liana: "hojas", Flor: "blanco", Vela: "blanco", Farol: "blanco", Poste: "piedra" };
+// Estos se tiñen según la posición, para que salgan de varios colores.
+const VARIOS_COLORES = {
+  Flor: ["#e0403a", "#ffd23f", "#f7f7ff", "#c77dff", "#ff8fc7"],
+  Vela: ["#ff6b5e", "#fff4d6", "#ffd84d", "#6fb7ff", "#7de07a", "#ff9ad5"],
+  Farol: ["#ffb347"],
+};
+const CON_LUZ = { Vela: 0.3, Farol: 0 }; // a qué altura del bloque brilla
 const TRANSPARENTES = ["Agua", "Vidrio", "Hojas"];
 export const COLORES_HILO = ["#ffffff", "#ff5c5c", "#4fc3ff", "#7dff6a", "#ffd23f", "#d77dff", "#ff9a3c", "#3cffd2"];
 
@@ -29,17 +39,58 @@ function textura(nombre) {
 
 // Seis materiales en el orden de las caras de BoxGeometry: +x, -x, +y, -y, +z, -z.
 function materialesDe(tipo) {
-  const [arriba, lado, abajo] = CARAS[tipo] ?? Array(3).fill(tipo.toLowerCase());
+  const [arriba, lado, abajo] = CARAS[tipo] ?? Array(3).fill(TEXTURAS[tipo] ?? tipo.toLowerCase());
   const crear = (nombre) =>
     new THREE.MeshLambertMaterial({
       map: textura(nombre),
       transparent: tipo === "Agua",
       opacity: tipo === "Agua" ? 0.8 : 1,
-      alphaTest: tipo === "Vidrio" || tipo === "Hojas" ? 0.5 : 0,
-      emissive: tipo === "Lava" ? 0x662200 : 0x000000,
+      alphaTest: ["Vidrio", "Hojas", "Liana"].includes(tipo) ? 0.5 : 0,
+      emissive: { Lava: 0x662200, Farol: 0xaa5500, Vela: 0x332211 }[tipo] ?? 0x000000,
     });
   const [a, l, b] = [crear(arriba), crear(lado), crear(abajo)];
   return [l, l, a, b, l, l];
+}
+
+function geometriaDe(tipo) {
+  if (!DELGADOS[tipo]) return new THREE.BoxGeometry(1, 1, 1);
+  const [ancho, alto] = DELGADOS[tipo];
+  return new THREE.BoxGeometry(ancho, alto, ancho).translate(0, alto / 2 - 0.5, 0);
+}
+
+// Cielo de atardecer para la noche de velitas.
+function cieloDeNoche() {
+  const lienzo = document.createElement("canvas");
+  lienzo.width = 2;
+  lienzo.height = 256;
+  const ctx = lienzo.getContext("2d");
+  const degradado = ctx.createLinearGradient(0, 0, 0, 256);
+  [["#1d2a5c", 0], ["#4a5596", 0.4], ["#b184b8", 0.75], ["#f0b3a5", 1]].forEach(([c, p]) => degradado.addColorStop(p, c));
+  ctx.fillStyle = degradado;
+  ctx.fillRect(0, 0, 2, 256);
+  const t = new THREE.CanvasTexture(lienzo);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// El brillo de las velas: un punto redondo que se desvanece.
+function crearBrillo() {
+  const lienzo = document.createElement("canvas");
+  lienzo.width = lienzo.height = 64;
+  const ctx = lienzo.getContext("2d");
+  const degradado = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  [["rgba(255,250,215,1)", 0], ["rgba(255,205,95,0.95)", 0.14], ["rgba(255,140,40,0.32)", 0.32], ["rgba(255,110,20,0)", 1]]
+    .forEach(([c, p]) => degradado.addColorStop(p, c));
+  ctx.fillStyle = degradado;
+  ctx.fillRect(0, 0, 64, 64);
+  const material = new THREE.PointsMaterial({
+    map: new THREE.CanvasTexture(lienzo), size: 2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const puntos = new THREE.Points(new THREE.BufferGeometry(), material);
+  puntos.frustumCulled = false;
+  puntos.renderOrder = 2;
+  puntos.visible = false;
+  return puntos;
 }
 
 function etiqueta(texto, color) {
@@ -76,21 +127,24 @@ export class Escena {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(window.devicePixelRatio);
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color("#9fd3f5");
+    this.cielos = { dia: new THREE.Color("#9fd3f5"), noche: cieloDeNoche() };
+    this.scene.background = this.cielos.dia;
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
     this.controles = new OrbitControls(this.camera, this.renderer.domElement);
     this.controles.enableDamping = true;
 
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x667788, 2.2));
-    const sol = new THREE.DirectionalLight(0xffffff, 1.4);
-    sol.position.set(30, 60, 20);
-    this.scene.add(sol);
+    this.ambiente = new THREE.HemisphereLight(0xffffff, 0x667788, 2.2);
+    this.sol = new THREE.DirectionalLight(0xffffff, 1.4);
+    this.sol.position.set(30, 60, 20);
+    this.brillo = crearBrillo();
+    this.scene.add(this.ambiente, this.sol, this.brillo);
 
     const cuadricula = new THREE.GridHelper(96, 96, 0x335566, 0x6a8fa8);
     cuadricula.position.set(31.5, -0.5, 31.5);
-    this.scene.add(cuadricula, ejes());
+    this.guias = new THREE.Group();
+    this.guias.add(cuadricula, ejes());
+    this.scene.add(this.guias);
 
-    this.geometria = new THREE.BoxGeometry(1, 1, 1);
     this.capas = {}; // tipo -> { mesh, bloques }
     this.personaje = new Personaje();
     this.scene.add(this.personaje.grupo);
@@ -124,6 +178,17 @@ export class Escena {
     this.controles.target.set(...objetivo);
     this.camera.position.set(...posicion);
     this.controles.update();
+  }
+
+  // De noche el cielo cambia, hay menos luz y se esconden la cuadrícula y los ejes.
+  ponerNoche(noche) {
+    this.scene.background = noche ? this.cielos.noche : this.cielos.dia;
+    this.ambiente.color.set(noche ? "#f2eeff" : "#ffffff");
+    this.ambiente.groundColor.set(noche ? "#b89a94" : "#667788");
+    this.ambiente.intensity = noche ? 2.1 : 2.2;
+    this.sol.color.set(noche ? "#ffe6cc" : "#ffffff");
+    this.sol.intensity = noche ? 1.5 : 1.4;
+    this.guias.visible = !noche;
   }
 
   ajustarTamano() {
@@ -211,13 +276,22 @@ export class Escena {
       capa.bloques = bloques;
       bloques.forEach((b, i) => {
         capa.mesh.setMatrixAt(i, matriz.makeTranslation(b.x, b.y, b.z));
-        const tinte = this.colorPorHilo ? COLORES_HILO[b.hilo % COLORES_HILO.length] : "#ffffff";
+        const colores = VARIOS_COLORES[tipo] ?? ["#ffffff"];
+        const propio = colores[(b.x * 7 + b.z * 3 + b.y) % colores.length] ?? colores[0];
+        const tinte = this.colorPorHilo ? COLORES_HILO[b.hilo % COLORES_HILO.length] : propio;
         capa.mesh.setColorAt(i, color.set(tinte));
       });
       capa.mesh.count = bloques.length;
       capa.mesh.instanceMatrix.needsUpdate = true;
       capa.mesh.instanceColor.needsUpdate = true;
     }
+
+    const luces = Object.entries(CON_LUZ).flatMap(([tipo, dy]) => (porTipo[tipo] ?? []).flatMap((b) => [b.x, b.y + dy, b.z]));
+    this.brillo.visible = luces.length > 0;
+    if (luces.length === this.numeroLuces) return;
+    this.numeroLuces = luces.length;
+    this.brillo.geometry.dispose();
+    this.brillo.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(luces, 3));
   }
 
   // Devuelve la capa de un tipo con espacio para "cantidad" bloques; si no cabe, la agranda.
@@ -226,7 +300,7 @@ export class Escena {
     if (capa && capa.mesh.instanceMatrix.count >= cantidad) return capa;
     const capacidad = Math.max(256, 2 ** Math.ceil(Math.log2(cantidad)));
     const materiales = capa ? capa.mesh.material : materialesDe(tipo);
-    const mesh = new THREE.InstancedMesh(this.geometria, materiales, capacidad);
+    const mesh = new THREE.InstancedMesh(capa?.mesh.geometry ?? geometriaDe(tipo), materiales, capacidad);
     mesh.setColorAt(0, new THREE.Color("#ffffff"));
     if (TRANSPARENTES.includes(tipo)) mesh.renderOrder = 1;
     if (capa) {
