@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial de Rust: un mundo de cubos</title>
+  <link rel="stylesheet" href="lib/codemirror/codemirror.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script src="lib/codemirror/codemirror.js"></script>
+  <script src="lib/codemirror/simple.js"></script>
+  <script src="lib/codemirror/rust.js"></script>
+  <script src="lib/codemirror/runmode.js"></script>
+  <script src="lib/codemirror/matchbrackets.js"></script>
+  <script src="lib/codemirror/closebrackets.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/" } }
+  </script>
+  <script type="module" src="js/principal.js"></script>
+</head>
+<body>
+  <nav id="barra">
+    <button id="abrir-indice" class="plano" title="Índice (tecla I)">Índice</button>
+    <p id="ubicacion"><span id="tema-numero"></span><span id="tema-titulo"></span></p>
+    <span class="espacio"></span>
+    <span id="resueltos"></span>
+    <div class="navegacion">
+      <button id="anterior" class="icono" title="Anterior" aria-label="Anterior">
+        <svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg>
+      </button>
+      <span id="contador"></span>
+      <button id="siguiente" class="icono" title="Siguiente" aria-label="Siguiente">
+        <svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg>
+      </button>
+    </div>
+  </nav>
+  <div id="avance"><span></span></div>
+
+  <main id="diapositivas"></main>
+
+  <dialog id="indice">
+    <div class="indice-cabecera">
+      <h2>Índice</h2>
+      <button id="cerrar-indice" class="plano">Cerrar</button>
+    </div>
+    <div id="indice-lista"></div>
+    <p class="ayuda">
+      <kbd>Flechas</kbd> pasar de diapositiva
+      <kbd>I</kbd> índice
+      <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ejecutar
+      <kbd>Esc</kbd> salir del editor
+    </p>
+  </dialog>
+</body>
+</html>
