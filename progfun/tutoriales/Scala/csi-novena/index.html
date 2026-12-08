@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSI Novena · Buñuelos perdidos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: chistoso, navideño, frases cortas. Nada de bloques de texto.
+IDEA: expediente de detective en una novena colombiana: fichas, post-its y sellos de DESCARTADO.
+PICTURE: el elenco de figuras planas (kit frijol + ojos + accesorio) y una ilustración plana por pista.
+COLOUR and TYPE: azul noche de novena, amarillo buñuelo de acento, blanco natilla, rojo pesebre solo para descartes. Fredoka + Nunito.
+LAYOUT: barra de navegación arriba, una vista por pista, tablero de sospechosos fijo abajo.
+*/
+:root{
+  color-scheme:dark;
+  --noche:#2B55C4;--noche-2:#2349AE;--noche-3:#1C3C93;
+  --natilla:#FFF6E0;--bunuelo:#F2B33D;--pesebre:#E63946;
+  --pino:#2E8B3E;--limon:#9BDB5B;--tinta:#1E1E24;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--noche);color:var(--natilla);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(30px,4vw,42px)}
+h3{font-size:22px}
+p{margin:8px 0}
+a{color:var(--bunuelo)}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.band.alt{background:var(--noche-2)}
+.btn{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;background:var(--tinta);color:var(--natilla);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.amarillo{background:var(--bunuelo);color:var(--tinta)}
+.btn.claro{background:var(--natilla);color:var(--tinta)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--bunuelo);outline-offset:3px}
+
+/* Navegación */
+.top{position:sticky;top:0;z-index:20;background:var(--noche-3);display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);flex-wrap:wrap}
+.top .marca{font:700 20px Fredoka,sans-serif;color:var(--natilla);text-decoration:none;margin-right:6px}
+.top nav{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.top nav a{color:var(--natilla);text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.top nav a.on{background:var(--bunuelo);color:var(--tinta)}
+.reloj{font:700 18px Fredoka,sans-serif;background:var(--natilla);color:var(--tinta);border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-variant-numeric:tabular-nums}
+.reloj.corriendo{background:var(--bunuelo)}
+.reloj.fin{background:var(--pesebre);color:var(--natilla)}
+
+.vista{display:none}
+.vista.on{display:block}
+
+/* Inicio */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero .lead{font-size:20px;max-width:34ch}
+.hero .bandeja svg{width:100%;height:auto;display:block}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.paso{background:var(--natilla);color:var(--tinta);border-radius:20px;padding:16px 18px}
+.paso b{font:700 34px Fredoka,sans-serif;color:var(--noche);display:block;line-height:1}
+.elenco{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:18px}
+.ficha{background:var(--natilla);color:var(--tinta);border-radius:22px;padding:12px 14px 16px;text-align:center}
+.ficha .fondo{background:var(--bunuelo);border-radius:16px;padding:6px 0 0}
+.ficha svg{width:100%;max-width:140px;height:auto;display:block;margin:0 auto}
+.ficha h3{margin-top:10px}
+.ficha p{font-size:15px;line-height:1.35;margin:4px 0 0}
+
+/* Pista */
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:32px;align-items:center}
+.tag{display:inline-block;background:var(--bunuelo);color:var(--tinta);font-weight:800;border-radius:999px;padding:4px 14px;margin-bottom:12px;font-size:15px}
+.tag.vivo{background:var(--limon)}
+.relato p{font-size:18px;max-width:52ch}
+.postit{background:var(--natilla);color:var(--tinta);border-radius:6px 6px 22px 6px;padding:16px 20px;margin:16px 0;rotate:-1deg;max-width:560px}
+.postit h3{font-size:19px;margin-bottom:4px}
+.postit p{font-size:16px;margin:4px 0}
+.mision{background:var(--noche-3);border-radius:16px;padding:12px 16px;max-width:560px}
+.mision b{color:var(--bunuelo)}
+.ilus svg{width:100%;height:auto;display:block}
+.celda{background:var(--natilla);color:var(--tinta);border-radius:22px;padding:14px}
+.celda pre{margin:0;font:15px/1.5 "JetBrains Mono",monospace;background:#fff;border-radius:12px;padding:14px;overflow-x:auto;white-space:pre}
+.celda .barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.celda .barra span{font-size:14px;opacity:.75;margin-right:auto}
+.ayudas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.sobre{display:flex;gap:12px;align-items:flex-start;background:var(--natilla);color:var(--tinta);border:0;border-radius:18px;padding:12px 14px;text-align:left;font:inherit;cursor:pointer;min-height:64px}
+.sobre svg{flex:none;width:46px;height:34px;margin-top:2px}
+.sobre .t{font-weight:800;display:block}
+.sobre .r{display:none;font-size:15px;line-height:1.4;margin-top:4px}
+.sobre .r code{font:14px "JetBrains Mono",monospace;background:#fff;padding:1px 5px;border-radius:5px}
+.sobre.open{background:#fff}
+.sobre.open .r{display:block}
+.sobre.open .tapa{display:none}
+.siguiente{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+
+/* Acusación */
+.acusados{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin-top:18px}
+.acusado{background:var(--natilla);color:var(--tinta);border:4px solid transparent;border-radius:20px;padding:8px 8px 12px;cursor:pointer;font:inherit;text-align:center}
+.acusado svg{width:100%;max-width:110px;height:auto;display:block;margin:0 auto}
+.acusado b{font-family:Fredoka,sans-serif;font-size:18px}
+.acusado.sel{border-color:var(--pesebre);background:#fff}
+.veredicto{display:none;margin-top:24px;background:var(--natilla);color:var(--tinta);border-radius:24px;padding:22px;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:center}
+.veredicto.on{display:grid}
+.veredicto h3{font-size:clamp(26px,3vw,36px)}
+.veredicto .figs{display:flex;gap:4px}
+.veredicto .figs svg{width:100%;height:auto}
+.veredicto .moraleja{background:var(--bunuelo);border-radius:14px;padding:10px 14px;font-weight:800;margin-top:12px}
+
+/* Reglas y plano */
+.reglas{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px;counter-reset:r}
+.reglas li{counter-increment:r;position:relative;background:var(--natilla);color:var(--tinta);border-radius:16px;padding:10px 14px 10px 54px;font-size:16px;line-height:1.4}
+.reglas li::before{content:counter(r);position:absolute;left:12px;top:9px;width:30px;height:30px;border-radius:50%;background:var(--bunuelo);color:var(--tinta);font:700 17px Fredoka,sans-serif;display:flex;align-items:center;justify-content:center}
+.reglas-grid{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.plano svg{width:100%;height:auto;display:block}
+.postit + .postit{rotate:1deg}
+.postit ul{margin:4px 0;padding-left:18px}
+.postit li{margin:3px 0}
+
+/* Tablero fijo */
+.tablero{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--tinta);display:flex;align-items:center;gap:10px;padding:8px max(3vw,12px);overflow-x:auto}
+.tablero b{font:700 16px Fredoka,sans-serif;white-space:nowrap;margin-right:4px}
+.mini{position:relative;flex:none;width:58px;height:72px;border:0;border-radius:14px;background:var(--bunuelo);padding:2px;cursor:pointer}
+.mini svg{width:100%;height:100%;display:block}
+.mini .x{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font:700 44px Fredoka,sans-serif;color:var(--pesebre)}
+.mini.out{background:#5b5b66}
+.mini.out svg{opacity:.35}
+.mini.out .x{display:flex}
+.tablero .reset{margin-left:auto;flex:none;background:transparent;color:var(--natilla);border:2px solid #555;border-radius:999px;padding:6px 12px;font:700 14px Nunito,sans-serif;cursor:pointer;min-height:40px}
+
+@media(max-width:820px){
+  .top nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}
+  .top nav a{flex:none}
+  .reloj{margin-left:auto}
+  .hero,.grid2{grid-template-columns:1fr}
+  .ilus{max-width:380px}
+  .pasos,.ayudas{grid-template-columns:1fr}
+  .veredicto.on{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:no-preference){
+  .vista.on{animation:entra .25s ease-out}
+  @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="marca" href="#inicio">🎄 CSI Novena</a>
+  <nav id="menu">
+    <a href="#inicio">Inicio</a>
+    <a href="#pista-1">Pista 1</a>
+    <a href="#pista-2">Pista 2</a>
+    <a href="#pista-3">Pista 3</a>
+    <a href="#pista-4">Pista 4</a>
+    <a href="#pista-5">Pista 5</a>
+    <a href="#acusar">Acusar</a>
+  </nav>
+  <button class="reloj" id="reloj" title="Clic: iniciar/pausar · Doble clic: reiniciar">⏱ 10:00</button>
+</header>
+
+<!-- ============ INICIO ============ -->
+<section class="vista" id="v-inicio">
+  <div class="band">
+    <div class="wrap hero">
+      <div>
+        <span class="tag">16 de diciembre · primer día de novena</span>
+        <h1>¿Quién vació la bandeja?</h1>
+        <p class="lead">La abuela fritó 24 buñuelos. Todos se fueron a rezar la novena. Al terminar, la bandeja estaba vacía.</p>
+        <p class="lead"><b>Nadie sale de esta casa hasta encontrar al culpable.</b></p>
+        <a class="btn amarillo" href="#pista-1" style="margin-top:12px">Empezar la investigación →</a>
+      </div>
+      <div class="bandeja" id="ilus-inicio"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap grid2 reglas-grid">
+      <div>
+        <h2>Las reglas del caso</h2>
+        <ol class="reglas">
+          <li>Los 24 buñuelos estaban en una bandeja al fondo del mesón de la cocina, tapados con un limpión.</li>
+          <li>Regla de la abuela: nadie come hasta terminar la novena.</li>
+          <li>La novena fue en la sala, de 8:00 a 8:30. Al empezar, todos vieron los buñuelos por la ventanita. Después, todos miraron al pesebre, de espaldas a la ventanita.</li>
+          <li>A las 8:30 todos fueron a la cocina: la bandeja estaba en su sitio, vacía, con el limpión doblado encima.</li>
+          <li>Para vaciar la bandeja había que estar en la cocina. Desde la ventanita no se alcanza.</li>
+        </ol>
+      </div>
+      <div class="plano" id="plano"></div>
+    </div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <h2>Los sospechosos</h2>
+      <div class="elenco" id="elenco"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+      <h2>Cómo se juega</h2>
+      <div class="pasos">
+        <div class="paso"><b>1</b>Lee la evidencia de cada pista.</div>
+        <div class="paso"><b>2</b>Escribe Scala en la celda y ejecútalo con <b style="display:inline;font:inherit;color:inherit">Run</b>.</div>
+        <div class="paso"><b>3</b>Tacha sospechosos en el tablero de abajo. Cuando estés seguro, acusa.</div>
+      </div>
+      <p style="margin-top:16px;opacity:.85">Las pistas se pueden hacer en cualquier orden. ¿Te atascas? Abre los sobres de ayuda. Cuidado: puedes acusar a la persona equivocada.</p>
+      <p style="margin-top:22px;font-size:15px;opacity:.75">Tutorial de Scala · Lenguajes de Programación 2026-II · Universidad Nacional de Colombia. Integrantes: Diego Fernando Mellizo Pedraza, Samuel Pardo, Juan Esteban Santacruz Corredor, Juan D’Aleman y Sergio Andrés Hernández Salinas. <a href="../Scala.html">← Volver al tutorial de Scala</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PISTA 1 ============ -->
+<section class="vista" id="v-pista-1">
+  <div class="band">
+    <div class="wrap grid2">
+      <div class="relato">
+        <span class="tag vivo">Pista 1 · la resolvemos juntos</span>
+        <h2>La lista de la tía</h2>
+        <p>La tía Gloria dirigió la novena junto a la única puerta de la sala. Nadie entró ni salió sin que ella lo viera.</p>
+        <div class="postit">
+          <h3>📋 Evidencia: quién rezó completo</h3>
+          <p>La tía anotó quién estuvo en la sala de 8:00 a 8:30 sin salir ni una vez. "Aquí se reza completo o no se come."</p>
+        </div>
+        <p class="mision"><b>Tu misión:</b> quédate con los sospechosos que <u>no</u> rezaron completo. Los demás nunca salieron de la sala: no pudieron tocar la bandeja.</p>
+      </div>
+      <div class="ilus" id="ilus-1"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+<div class="celda"><pre id="code-1">case class Sospechoso(nombre: String, rezoCompleto: Boolean)
+
+val sospechosos = List(
+  Sospechoso("Abuela", false),
+  Sospechoso("Tía Gloria", true),
+  Sospechoso("Tío Hernando", false),
+  Sospechoso("Brayan", false),
+  Sospechoso("Valentina", true),
+  Sospechoso("Don Ramiro", false),
+  Sospechoso("Firulais", false),
+  Sospechoso("Burrito", true)
+)
+
+// 🕵️ ¿Quiénes NO rezaron completo?
+val sinCoartada = sospechosos // ← completa aquí
+
+sinCoartada.map(s => s.nombre)</pre>
+        <div class="barra"><span>¿No carga la celda? Copia el código y pégalo en Scastie.</span><button class="btn copiar" data-n="1">Copiar código</button><a class="btn claro" href="https://scastie.scala-lang.org" target="_blank" rel="noopener">Abrir Scastie ↗</a></div>
+      </div>
+      <div class="ayudas" data-ayudas="1"></div>
+      <div class="siguiente"><a class="btn claro" href="#inicio">← Inicio</a><a class="btn amarillo" href="#pista-2">Pista 2 →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PISTA 2 ============ -->
+<section class="vista" id="v-pista-2">
+  <div class="band">
+    <div class="wrap grid2">
+      <div class="relato">
+        <span class="tag">Pista 2</span>
+        <h2>La foto de Valentina</h2>
+        <p>A las 8:10, en plena novena, Valentina subió una historia: <i>"novena fit 🥗✨"</i>. Pero Brayan vio la foto original en su galería… y es distinta.</p>
+        <div class="postit">
+          <h3>📸 Evidencia: la galería de Valentina</h3>
+          <p>La historia es una copia recortada de la foto (hecha con <code>copy</code>). La original sigue intacta en la galería. Es una selfie: atrás de ella se ve la ventanita de la cocina.</p>
+        </div>
+        <div class="postit">
+          <h3>🧾 Evidencia: el paseo del tío Hernando</h3>
+          <p>La tía anotó que salió a las 8:08. Doña Rosa, de la tienda (a 10 minutos caminando): "Llegó a las 8:18 y se quedó hablando de fútbol hasta las 8:35". Recibo: 1 aguardiente, 8:25 p.m.</p>
+        </div>
+        <p class="mision"><b>Tu misión:</b> descubre qué recortó Valentina. ¿Qué te dice sobre la hora del robo?</p>
+      </div>
+      <div class="ilus" id="ilus-2"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+<div class="celda"><pre id="code-2">case class Foto(autora: String, hora: Int, elementos: List[String])
+
+val original = Foto("Valentina", 2010, List(
+  "Valentina sonriendo",
+  "aro de luz",
+  "luces de navidad",
+  "buñuelo reventado y mordido en la mano",
+  "ventanita de la cocina",
+  "bandeja con buñuelos al fondo del mesón",
+  "novena impresa",
+  "reloj de la sala: 8:10"
+))
+
+// La historia que subió a Instagram: una copia recortada
+val historia = original.copy(elementos = List(
+  "Valentina sonriendo",
+  "aro de luz",
+  "luces de navidad",
+  "novena impresa"
+))
+
+// 🕵️ ¿Qué elementos de la original NO están en la historia?
+val recortado = original.elementos // ← completa aquí
+
+recortado</pre>
+        <div class="barra"><span>¿No carga la celda? Copia el código y pégalo en Scastie.</span><button class="btn copiar" data-n="2">Copiar código</button><a class="btn claro" href="https://scastie.scala-lang.org" target="_blank" rel="noopener">Abrir Scastie ↗</a></div>
+      </div>
+      <div class="ayudas" data-ayudas="2"></div>
+      <div class="siguiente"><a class="btn claro" href="#pista-1">← Pista 1</a><a class="btn amarillo" href="#pista-3">Pista 3 →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PISTA 3 ============ -->
+<section class="vista" id="v-pista-3">
+  <div class="band">
+    <div class="wrap grid2">
+      <div class="relato">
+        <span class="tag">Pista 3</span>
+        <h2>La partida de Brayan</h2>
+        <p>Brayan no rezó. Dice que estuvo jugando en el computador del estudio, en el segundo piso, toda la novena.</p>
+        <div class="postit">
+          <h3>🎮 Evidencia: el servidor del juego</h3>
+          <p>Su usuario es <b>ElBrayanPro</b>. El servidor guarda todas las partidas de la noche.</p>
+          <p>Regla del juego: si no tocas el teclado en 30 segundos, te expulsa de la partida.</p>
+        </div>
+        <p class="mision"><b>Tu misión:</b> busca la partida de ElBrayanPro. ¿Le alcanzaba el tiempo para bajar a la cocina?</p>
+      </div>
+      <div class="ilus" id="ilus-3"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+<div class="celda"><pre id="code-3">case class Partida(usuario: String, inicio: Int, fin: Int, expulsado: Boolean)
+
+val servidor = List(
+  Partida("xX_Sniper_Xx", 1930, 2001, false),
+  Partida("LaTiaGlo", 1800, 1815, false),
+  Partida("ElBrayanPro", 2004, 2033, false),
+  Partida("Pepito_07", 2010, 2020, true)
+)
+
+def veredicto(p: Option[Partida]): String = p match
+  case Some(partida) =>
+    partida.usuario + " jugó de " + partida.inicio + " a " + partida.fin +
+      (if partida.expulsado then ", pero lo expulsaron" else " sin expulsiones")
+  case None => "No hay partida: la coartada no se puede comprobar"
+
+// 🕵️ Busca la partida de ElBrayanPro
+val partidaBrayan: Option[Partida] = None // ← cambia None por tu búsqueda
+
+veredicto(partidaBrayan)</pre>
+        <div class="barra"><span>¿No carga la celda? Copia el código y pégalo en Scastie.</span><button class="btn copiar" data-n="3">Copiar código</button><a class="btn claro" href="https://scastie.scala-lang.org" target="_blank" rel="noopener">Abrir Scastie ↗</a></div>
+      </div>
+      <div class="ayudas" data-ayudas="3"></div>
+      <div class="siguiente"><a class="btn claro" href="#pista-2">← Pista 2</a><a class="btn amarillo" href="#pista-4">Pista 4 →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PISTA 4 ============ -->
+<section class="vista" id="v-pista-4">
+  <div class="band">
+    <div class="wrap grid2">
+      <div class="relato">
+        <span class="tag">Pista 4</span>
+        <h2>La cámara de Firulais</h2>
+        <p>Brayan le instaló a la abuela una cámara para vigilar el plato de Firulais. Ve toda la cocina y sus dos puertas.</p>
+        <div class="postit">
+          <h3>📹 Evidencia: el registro de la cámara</h3>
+          <p>El plan gratis no guarda video: solo anota quién aparece y a qué hora. Reconoce a la familia, al perro y a Don Ramiro (de tanto que viene). El registro llega hasta las 8:29.</p>
+          <p>Recuerda: según la foto de Valentina, a las 8:10 la bandeja seguía con buñuelos.</p>
+        </div>
+        <p class="mision"><b>Tu misión:</b> saca los nombres de quienes aparecen en la cocina <u>después de las 8:10</u>.</p>
+      </div>
+      <div class="ilus" id="ilus-4"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+<div class="celda"><pre id="code-4">case class Registro(quien: String, hora: Int) // hora: 2015 = 8:15 p.m.
+
+val camara = List(
+  Registro("Tía Gloria", 1945),
+  Registro("Abuela", 1950),
+  Registro("Don Ramiro", 1952),
+  Registro("Valentina", 1955),
+  Registro("Firulais", 1958),
+  Registro("Don Ramiro", 2005),
+  Registro("Abuela", 2014),
+  Registro("Firulais", 2015),
+  Registro("Firulais", 2016)
+)
+
+// 🕵️ ¿Quiénes aparecen en la cocina después de las 8:10?
+val enLaVentana: List[String] = List() // ← completa aquí
+
+enLaVentana
+
+// ⭐ Bonus: ¿cuántas veces entró Don Ramiro en toda la noche? Usa foldLeft
+</pre>
+        <div class="barra"><span>¿No carga la celda? Copia el código y pégalo en Scastie.</span><button class="btn copiar" data-n="4">Copiar código</button><a class="btn claro" href="https://scastie.scala-lang.org" target="_blank" rel="noopener">Abrir Scastie ↗</a></div>
+      </div>
+      <div class="ayudas" data-ayudas="4"></div>
+      <div class="siguiente"><a class="btn claro" href="#pista-3">← Pista 3</a><a class="btn amarillo" href="#pista-5">Pista 5 →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PISTA 5 ============ -->
+<section class="vista" id="v-pista-5">
+  <div class="band">
+    <div class="wrap grid2">
+      <div class="relato">
+        <span class="tag">Pista 5</span>
+        <h2>El interrogatorio</h2>
+        <p>La tía Gloria, que ve mucho CSI, apagó la luz, prendió una lámpara e interrogó a los que quedaban.</p>
+        <div class="postit">
+          <h3>🔦 Evidencia: hechos comprobados</h3>
+          <ul>
+            <li>A las 7:30 la abuela le dijo a todos: "apagué la estufa a las 7". A las 8:30 el aceite estaba frío.</li>
+            <li>Firulais mide 25 cm. El mesón mide 90.</li>
+            <li>Los vecinos vieron a Don Ramiro en la calle de 8:06 a 8:30.</li>
+          </ul>
+        </div>
+        <p class="mision"><b>Tu misión:</b> ejecuta el código. El compilador te va a avisar de algo… arréglalo y descubre quién miente.</p>
+      </div>
+      <div class="ilus" id="ilus-5"></div>
+    </div>
+  </div>
+  <div class="band alt">
+    <div class="wrap">
+<div class="celda"><pre id="code-5">enum Coartada:
+  case ViendoElAlumbrado
+  case PendienteDelAceite
+  case NoAlcanzaElMeson(alturaCm: Int)
+
+case class Declaracion(quien: String, coartada: Coartada)
+
+val declaraciones = List(
+  Declaracion("Abuela", Coartada.PendienteDelAceite),
+  Declaracion("Firulais", Coartada.NoAlcanzaElMeson(25)),
+  Declaracion("Don Ramiro", Coartada.ViendoElAlumbrado)
+)
+
+// Hechos comprobados
+val estufaPrendida = false   // se apagó a las 7:00 p.m.
+val alturaMeson = 90         // centímetros
+val vecinosLoVieron = true   // en la calle, de 8:06 a 8:30
+
+def seSostiene(c: Coartada): Boolean = c match
+  case Coartada.ViendoElAlumbrado      => vecinosLoVieron
+  case Coartada.NoAlcanzaElMeson(alto) => alto &lt; alturaMeson
+  // 🕵️ ← aquí falta algo. Ejecuta y lee el aviso del compilador
+
+def veredicto(d: Declaracion): String =
+  if seSostiene(d.coartada) then d.quien + ": se sostiene ✅"
+  else d.quien + ": ¡MIENTE! ❌"
+
+declaraciones.map(veredicto)</pre>
+        <div class="barra"><span>¿No carga la celda? Copia el código y pégalo en Scastie.</span><button class="btn copiar" data-n="5">Copiar código</button><a class="btn claro" href="https://scastie.scala-lang.org" target="_blank" rel="noopener">Abrir Scastie ↗</a></div>
+      </div>
+      <div class="ayudas" data-ayudas="5"></div>
+      <div class="siguiente"><a class="btn claro" href="#pista-4">← Pista 4</a><a class="btn amarillo" href="#acusar">Acusar →</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACUSAR ============ -->
+<section class="vista" id="v-acusar">
+  <div class="band">
+    <div class="wrap">
+      <span class="tag">La hora de la verdad</span>
+      <h2>¿Quién vació la bandeja?</h2>
+      <p style="font-size:18px">Escoge a tu culpable. Si te preguntan, tienes que poder defenderlo con tus pistas.</p>
+      <div class="acusados" id="acusados"></div>
+      <div style="margin-top:18px"><button class="btn amarillo" id="acusar" disabled>¡Acuso! 👉</button></div>
+      <div class="veredicto" id="veredicto"></div>
+    </div>
+  </div>
+</section>
+
+<aside class="tablero" aria-label="Tablero de sospechosos">
+  <b>Tablero</b>
+  <div id="tablero" style="display:flex;gap:8px"></div>
+  <button class="reset" id="reset">Reiniciar</button>
+</aside>
+
+<script src="https://scastie.scala-lang.org/embedded.js"></script>
+<script>
+{
+  // ---------- Kit de personajes (mismo de la hoja de estilo) ----------
+  const C = {tinta:'#1E1E24', blanco:'#FFFFFF', natilla:'#FFF6E0', bunuelo:'#F2B33D', pesebre:'#E63946', pino:'#2E8B3E', limon:'#9BDB5B', rosa:'#F48FB1', naranja:'#F28C28', lavanda:'#B39DDB', caramelo:'#D9A066', cafe:'#8D5A3B', cafeOsc:'#4A2C20', gris:'#B0B7C3', canas:'#ECECF4', noche:'#2B55C4', noche3:'#1C3C93'};
+  const ojos = (dy = 0) => `
+    <ellipse cx="48" cy="62" rx="12" ry="15" fill="${C.blanco}"/><ellipse cx="72" cy="62" rx="12" ry="15" fill="${C.blanco}"/>
+    <circle cx="51" cy="${64 + dy}" r="5" fill="${C.tinta}"/><circle cx="69" cy="${64 + dy}" r="5" fill="${C.tinta}"/>`;
+  const bocas = {
+    sonrisa:`<path d="M52 90 Q60 97 68 90" stroke="${C.tinta}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    seria:`<path d="M52 92 H68" stroke="${C.tinta}" stroke-width="4" stroke-linecap="round"/>`,
+    brava:`<path d="M52 95 Q60 88 68 95" stroke="${C.tinta}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    pico:`<ellipse cx="60" cy="92" rx="6" ry="4" fill="${C.pesebre}"/>`,
+    ninguna:''
+  };
+  const fig = (p) => `<svg viewBox="0 0 120 160" role="img" aria-label="${p.nombre}">${p.atras || ''}<rect x="20" y="30" width="80" height="112" rx="40" fill="${p.color}"/>${ojos(p.mirada || 0)}${bocas[p.boca]}${p.delante || ''}</svg>`;
+
+  const elenco = [
+    {id:'abuela', nombre:'La abuela', desc:'Sus buñuelos son famosos en todo el barrio. Hoy está indignadísima.', color:C.lavanda, boca:'sonrisa',
+      atras:`<circle cx="60" cy="26" r="14" fill="${C.canas}"/>`,
+      delante:`<ellipse cx="60" cy="38" rx="36" ry="12" fill="${C.canas}"/><path d="M36 66 H58 A11 11 0 0 1 36 66 Z M62 66 H84 A11 11 0 0 1 62 66 Z M22 62 L36 66 M84 66 L98 62" stroke="${C.tinta}" stroke-width="3.5" stroke-linejoin="round" fill="none"/><rect x="38" y="104" width="44" height="34" rx="10" fill="${C.natilla}"/>`,
+      fallo:''},
+    {id:'gloria', nombre:'Tía Gloria', desc:'Dirige la novena. "Aquí se reza completo."', color:C.pesebre, boca:'brava',
+      delante:`${[[32,40],[46,30],[62,26],[78,30],[90,42]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="${C.naranja}"/>`).join('')}<circle cx="22" cy="86" r="5" fill="${C.bunuelo}"/><circle cx="98" cy="86" r="5" fill="${C.bunuelo}"/>`,
+      fallo:'La tía Gloria dirigió la novena de principio a fin, frente a todos. Lo único que se robó fue la atención.'},
+    {id:'hernando', nombre:'Tío Hernando', desc:'Trajo el aguardiente… y se le acabó.', color:C.pino, boca:'ninguna',
+      delante:`<rect x="46" y="82" width="28" height="10" rx="5" fill="${C.cafeOsc}"/><rect x="100" y="84" width="8" height="14" rx="3" fill="${C.natilla}"/><rect x="96" y="96" width="16" height="44" rx="5" fill="${C.natilla}"/><rect x="96" y="110" width="16" height="12" fill="${C.pesebre}"/>`,
+      fallo:'El tío salió a las 8:08 y estuvo donde Doña Rosa hablando de fútbol hasta las 8:35. Se escapó de la novena, sí; de los buñuelos, no.'},
+    {id:'brayan', nombre:'Primo Brayan', desc:'No se despega del computador. "Estoy en partida."', color:C.naranja, boca:'seria',
+      delante:`<path d="M22 64 A38 38 0 0 1 98 64" stroke="${C.tinta}" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="12" y="52" width="16" height="30" rx="7" fill="${C.tinta}"/><rect x="92" y="52" width="16" height="30" rx="7" fill="${C.tinta}"/><path d="M20 80 Q24 100 44 100" stroke="${C.tinta}" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="100" r="5" fill="${C.tinta}"/>`,
+      fallo:'Brayan jugó de 8:04 a 8:33 sin expulsiones, en el segundo piso. Ni se enteró del escándalo.'},
+    {id:'valentina', nombre:'Prima Valentina', desc:'A dieta. Sube historias de todo.', color:C.rosa, boca:'pico',
+      atras:`<circle cx="60" cy="74" r="56" stroke="${C.natilla}" stroke-width="7" fill="none"/>`,
+      delante:`<ellipse cx="60" cy="38" rx="38" ry="13" fill="${C.cafeOsc}"/><rect x="16" y="38" width="14" height="70" rx="7" fill="${C.cafeOsc}"/><rect x="90" y="38" width="14" height="70" rx="7" fill="${C.cafeOsc}"/>`,
+      fallo:'Valentina se comió UNO antes de la novena y lo recortó de la foto. Culpable de vanidad, no de vaciar la bandeja.'},
+    {id:'ramiro', nombre:'Don Ramiro', desc:'El vecino gorrero. Nadie lo invitó. Vino igual.', color:C.caramelo, boca:'sonrisa',
+      delante:`<ellipse cx="60" cy="34" rx="46" ry="8" fill="${C.cafeOsc}"/><rect x="38" y="12" width="44" height="24" rx="9" fill="${C.cafeOsc}"/><rect x="38" y="26" width="44" height="6" fill="${C.pesebre}"/><path d="M20 104 H100 V122 A20 20 0 0 1 80 142 H40 A20 20 0 0 1 20 122 Z" fill="${C.cafe}"/><rect x="20" y="114" width="80" height="5" fill="${C.bunuelo}"/><rect x="20" y="126" width="80" height="5" fill="${C.bunuelo}"/>`,
+      fallo:'Don Ramiro se robó UNO a las 8:05, sí. Pero a las 8:10 la bandeja seguía con buñuelos, y él ya estaba en la calle viendo el alumbrado.'},
+    {id:'firulais', nombre:'Firulais', desc:'Perro salchicha. Mide 25 cm. Sospechoso obvio.', color:C.caramelo, boca:'ninguna',
+      delante:`<ellipse cx="24" cy="62" rx="10" ry="24" fill="${C.cafe}"/><ellipse cx="96" cy="62" rx="10" ry="24" fill="${C.cafe}"/><ellipse cx="60" cy="98" rx="22" ry="16" fill="${C.natilla}"/><ellipse cx="60" cy="90" rx="7" ry="5" fill="${C.tinta}"/><ellipse cx="64" cy="110" rx="5" ry="7" fill="${C.rosa}"/>${[[46,97],[74,95],[50,107],[77,105]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${C.bunuelo}"/>`).join('')}`,
+      fallo:'¡Casi! Firulais sí se comió 22 buñuelos… pero mide 25 cm, no alcanza el mesón y no sabe doblar limpiones. Alguien se los sirvió.'},
+    {id:'burrito', nombre:'El burrito del pesebre', desc:'Coartada sólida: es de cerámica.', color:C.gris, boca:'seria',
+      atras:`<ellipse cx="38" cy="26" rx="9" ry="20" fill="${C.gris}" transform="rotate(-25 38 26)"/><ellipse cx="82" cy="26" rx="9" ry="20" fill="${C.gris}" transform="rotate(25 82 26)"/>`,
+      delante:`<ellipse cx="60" cy="112" rx="30" ry="24" fill="${C.canas}"/><ellipse cx="50" cy="114" rx="3" ry="5" fill="${C.tinta}"/><ellipse cx="70" cy="114" rx="3" ry="5" fill="${C.tinta}"/><rect x="52" y="26" width="16" height="12" rx="6" fill="${C.tinta}"/><ellipse cx="34" cy="48" rx="4" ry="9" fill="${C.blanco}" opacity=".8"/>`,
+      fallo:'Es de cerámica. No tiene estómago. ¿En serio?'}
+  ];
+  const porId = Object.fromEntries(elenco.map(p => [p.id, p]));
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+  // ---------- Inicio: elenco ----------
+  document.getElementById('elenco').innerHTML = elenco.map(p => `
+    <article class="ficha"><div class="fondo">${fig(p)}</div><h3>${esc(p.nombre)}</h3><p>${esc(p.desc)}</p></article>`).join('');
+
+  // ---------- Ilustraciones planas ----------
+  const bunuelo = (x, y, r = 14) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.bunuelo}"/><circle cx="${x - r * .3}" cy="${y - r * .3}" r="${r * .3}" fill="#F7CD72"/>`;
+  const ilus = {
+    inicio: `<svg viewBox="0 0 400 300">
+      <ellipse cx="200" cy="200" rx="170" ry="60" fill="${C.gris}"/><ellipse cx="200" cy="192" rx="150" ry="48" fill="${C.canas}"/>
+      ${[[150,180],[175,200],[205,178],[232,198],[258,182],[190,160],[222,158]].map(([x,y],i)=>i<1?bunuelo(x,y,16):`<circle cx="${x}" cy="${y}" r="3" fill="${C.bunuelo}"/>`).join('')}
+      <text x="200" y="80" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="44" fill="${C.natilla}">24 → 0</text>
+      <text x="200" y="118" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="18" fill="${C.bunuelo}">buñuelos en la bandeja</text></svg>`,
+    1: `<svg viewBox="0 0 300 300"><rect x="60" y="30" width="180" height="240" rx="18" fill="${C.cafe}"/><rect x="76" y="52" width="148" height="204" rx="8" fill="${C.natilla}"/><rect x="118" y="20" width="64" height="26" rx="10" fill="${C.tinta}"/>
+      ${[0,1,2,3,4,5].map(i=>`<rect x="96" y="${76 + i * 30}" width="18" height="18" rx="4" fill="${i % 2 ? C.limon : C.canas}"/><rect x="124" y="${81 + i * 30}" width="${70 - (i % 3) * 12}" height="8" rx="4" fill="${C.gris}"/>`).join('')}</svg>`,
+    2: `<svg viewBox="0 0 300 300"><g transform="rotate(-6 150 150)"><rect x="50" y="30" width="200" height="240" rx="8" fill="${C.natilla}"/><rect x="66" y="46" width="168" height="168" fill="${C.noche3}"/>
+      <rect x="100" y="70" width="100" height="144" rx="50" fill="${C.rosa}"/><ellipse cx="138" cy="112" rx="13" ry="16" fill="#fff"/><ellipse cx="162" cy="112" rx="13" ry="16" fill="#fff"/><circle cx="141" cy="114" r="5" fill="${C.tinta}"/><circle cx="159" cy="114" r="5" fill="${C.tinta}"/>
+      ${bunuelo(210, 170, 16)}<rect x="66" y="46" width="168" height="168" fill="none" stroke="${C.pesebre}" stroke-width="5" stroke-dasharray="12 9"/></g>
+      <g transform="translate(222 228) rotate(30)"><circle cx="0" cy="0" r="12" fill="none" stroke="${C.tinta}" stroke-width="6"/><circle cx="0" cy="34" r="12" fill="none" stroke="${C.tinta}" stroke-width="6"/><rect x="8" y="10" width="52" height="7" rx="3" fill="${C.gris}" transform="rotate(-20)"/><rect x="8" y="18" width="52" height="7" rx="3" fill="${C.gris}" transform="rotate(20 8 18)"/></g></svg>`,
+    3: `<svg viewBox="0 0 300 300"><rect x="40" y="40" width="220" height="150" rx="14" fill="${C.tinta}"/><rect x="52" y="52" width="196" height="118" rx="6" fill="${C.noche3}"/>
+      <rect x="70" y="120" width="40" height="40" rx="4" fill="${C.pino}"/><rect x="190" y="104" width="40" height="56" rx="4" fill="${C.pino}"/><circle cx="150" cy="100" r="14" fill="${C.bunuelo}"/><path d="M144 92 L144 108 L158 100 Z" fill="${C.tinta}"/>
+      <rect x="64" y="60" width="74" height="16" rx="8" fill="${C.natilla}"/><text x="101" y="72" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="800" font-size="10" fill="${C.tinta}">ElBrayanPro</text>
+      <rect x="138" y="190" width="24" height="34" fill="${C.gris}"/><rect x="100" y="222" width="100" height="10" rx="5" fill="${C.gris}"/>
+      <rect x="40" y="246" width="220" height="34" rx="8" fill="${C.canas}"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${52 + i * 23}" y="254" width="17" height="8" rx="2" fill="${C.gris}"/>`).join('')}<rect x="98" y="266" width="104" height="8" rx="2" fill="${C.gris}"/></svg>`,
+    4: `<svg viewBox="0 0 300 300"><path d="M92 92 L40 290 H270 Z" fill="#4A72D6"/>
+      <rect x="20" y="30" width="30" height="80" rx="6" fill="${C.gris}"/><g transform="rotate(25 70 70)"><rect x="40" y="48" width="96" height="46" rx="14" fill="${C.natilla}"/><circle cx="118" cy="71" r="16" fill="${C.tinta}"/><circle cx="118" cy="71" r="7" fill="${C.noche3}"/><circle cx="58" cy="62" r="5" fill="${C.pesebre}"/></g>
+      <ellipse cx="190" cy="258" rx="48" ry="16" fill="${C.cafe}"/><ellipse cx="190" cy="252" rx="38" ry="10" fill="${C.cafeOsc}"/>${[[176,250],[192,248],[205,252],[184,255]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${C.bunuelo}"/>`).join('')}
+      <rect x="150" y="180" width="80" height="26" rx="13" fill="${C.natilla}"/><text x="190" y="198" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="${C.tinta}">REC</text></svg>`,
+    5: `<svg viewBox="0 0 300 300"><path d="M150 40 L60 250 H240 Z" fill="#F6D27A"/><rect x="138" y="0" width="24" height="30" fill="${C.tinta}"/><path d="M118 30 H182 L170 54 H130 Z" fill="${C.tinta}"/>
+      <rect x="100" y="200" width="100" height="16" rx="6" fill="${C.cafe}"/><rect x="108" y="216" width="12" height="64" fill="${C.cafe}"/><rect x="180" y="216" width="12" height="64" fill="${C.cafe}"/><rect x="104" y="120" width="12" height="84" fill="${C.cafe}"/>
+      <text x="150" y="160" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="56" fill="${C.tinta}">?</text></svg>`
+  };
+  document.getElementById('ilus-inicio').innerHTML = ilus.inicio;
+  // ---------- Plano de la casa ----------
+  const T = (x, y, t, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'start'}" font-family="${o.f || 'Nunito, sans-serif'}" font-weight="${o.w || 700}" font-size="${o.s || 13}" fill="${o.c || C.tinta}">${t}</text>`;
+  const cuarto = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${C.natilla}"/>`;
+  const puerta = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${C.bunuelo}"/>`;
+  document.getElementById('plano').innerHTML = `<svg viewBox="0 0 560 470" role="img" aria-label="Plano de la casa">
+    ${cuarto(10, 10, 250, 230)}${cuarto(282, 10, 190, 230)}${cuarto(494, 10, 56, 230)}${cuarto(10, 262, 540, 60)}${cuarto(300, 350, 250, 70)}
+    ${puerta(30, 238, 40, 26)}${puerta(300, 238, 40, 26)}${puerta(470, 150, 26, 36)}${puerta(258, 100, 26, 44)}${puerta(4, 276, 8, 32)}${puerta(506, 6, 32, 8)}
+    ${T(26, 36, 'Sala', {f: 'Fredoka, sans-serif', s: 17})}${T(298, 36, 'Cocina', {f: 'Fredoka, sans-serif', s: 17})}${T(522, 36, 'Patio', {f: 'Fredoka, sans-serif', s: 13, a: 'middle'})}
+    <rect x="24" y="96" width="60" height="72" rx="8" fill="${C.pino}"/>${T(54, 186, 'pesebre', {a: 'middle', s: 12})}
+    ${T(96, 128, '← todos miran', {s: 12, w: 400})}${T(96, 144, 'al pesebre', {s: 12, w: 400})}
+    ${T(250, 126, 'ventanita →', {a: 'end', s: 12, w: 400})}
+    ${T(26, 222, 'la tía, junto a la puerta', {s: 12, w: 400})}
+    <rect x="296" y="52" width="164" height="26" rx="5" fill="${C.canas}"/>${T(352, 70, 'mesón · 90 cm', {a: 'middle', s: 11, w: 400})}
+    <ellipse cx="438" cy="65" rx="18" ry="8" fill="${C.bunuelo}" stroke="${C.tinta}" stroke-width="2"/>${T(438, 100, 'bandeja', {a: 'middle', s: 13})}
+    <circle cx="300" cy="200" r="6" fill="${C.tinta}"/>${T(312, 204, 'cámara', {s: 12, w: 400})}
+    <ellipse cx="440" cy="214" rx="16" ry="7" fill="${C.cafe}"/>${T(420, 196, 'plato de Firulais', {a: 'middle', s: 11, w: 400})}
+    ${T(522, 120, 'reja', {a: 'middle', s: 11, w: 400})}${T(522, 134, 'a la', {a: 'middle', s: 11, w: 400})}${T(522, 148, 'calle', {a: 'middle', s: 11, w: 400})}
+    ${T(280, 297, 'Pasillo', {a: 'middle', f: 'Fredoka, sans-serif', s: 16})}${T(22, 297, '← calle', {s: 12, w: 400})}${T(538, 297, 'escaleras ↓', {a: 'end', s: 12, w: 400})}
+    <rect x="512" y="322" width="8" height="28" fill="${C.natilla}" opacity=".6"/>
+    ${T(316, 380, 'Estudio · 2º piso', {f: 'Fredoka, sans-serif', s: 16})}${T(316, 402, 'computador de Brayan', {s: 12, w: 400})}
+    <rect x="10" y="372" width="22" height="14" rx="4" fill="${C.bunuelo}"/>${T(40, 384, 'puerta o ventanita', {s: 12, w: 400, c: C.natilla})}
+  </svg>`;
+
+  for (const n of [1, 2, 3, 4, 5]) document.getElementById('ilus-' + n).innerHTML = ilus[n];
+
+  // ---------- Ayudas (3 sobres por pista) ----------
+  const ayudas = {
+    1: ['Necesitas quedarte solo con <i>algunos</i> sospechosos de la lista. ¿Qué operación hace eso?',
+        '<code>filter</code> recibe una función que responde sí o no para cada sospechoso. Queremos los que <u>no</u> rezaron completo.',
+        '<code>sospechosos.filter(s =&gt; !s.______)</code>'],
+    2: ['La original no cambió cuando Valentina hizo la copia. Compara sus <code>elementos</code> con los de la <code>historia</code>.',
+        'Quédate con los elementos de la original que <u>no</u> están en la historia. Las listas tienen <code>contains</code>.',
+        '<code>original.elementos.filter(e =&gt; !historia.elementos.______(e))</code>'],
+    3: ['No buscas una lista: buscas <i>una sola</i> partida. Y puede que no exista.',
+        '<code>find</code> devuelve <code>Some(partida)</code> si la encuentra, o <code>None</code> si no.',
+        '<code>servidor.find(p =&gt; p.usuario == "______")</code><br>⭐ Bonus: busca <code>"Brayan"</code>. ¿Por qué da <code>None</code>?'],
+    4: ['Son dos pasos: quedarte con los registros de después de las 8:10 y convertir cada registro en un nombre.',
+        '<code>filter</code> para la hora, <code>map</code> para el nombre. Se pueden encadenar.',
+        '<code>camara.filter(r =&gt; r.hora &gt; ____).map(r =&gt; r.____)</code><br>⭐ Bonus: <code>camara.foldLeft(0)((n, r) =&gt; if r.quien == "Don Ramiro" then n + 1 else n)</code>'],
+    5: ['Dale Run y lee el aviso amarillo del compilador: te dice exactamente qué caso falta en el <code>match</code>.',
+        'Agrega un <code>case</code> para <code>PendienteDelAceite</code>. ¿Qué hecho comprobado dice si esa coartada es cierta?',
+        '<code>case Coartada.PendienteDelAceite =&gt; ______________</code>']
+  };
+  const sobreSvg = `<svg viewBox="0 0 52 38" aria-hidden="true"><rect width="52" height="38" rx="6" fill="${C.bunuelo}"/><path class="tapa" d="M0 6 L26 24 L52 6 V0 H0 Z" fill="#E09A1F"/></svg>`;
+  document.querySelectorAll('[data-ayudas]').forEach(box => {
+    const n = box.dataset.ayudas;
+    box.innerHTML = ayudas[n].map((r, i) =>
+      `<button class="sobre">${sobreSvg}<span><span class="t">${'💡'.repeat(i + 1)} Ayuda ${i + 1}</span><span class="r">${r}</span></span></button>`).join('');
+  });
+  document.addEventListener('click', e => {
+    const s = e.target.closest('.sobre'); if (s) s.classList.toggle('open');
+  });
+
+  // ---------- Código original de cada celda (para copiar) ----------
+  const codigos = {};
+  for (const n of [1, 2, 3, 4, 5]) codigos[n] = document.getElementById('code-' + n).textContent;
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('.copiar'); if (!b) return;
+    try { await navigator.clipboard.writeText(codigos[b.dataset.n]); b.textContent = '¡Copiado!'; }
+    catch { b.textContent = 'No se pudo copiar'; }
+    setTimeout(() => b.textContent = 'Copiar código', 1800);
+  });
+
+  // ---------- Scastie: se incrusta la primera vez que se abre cada pista ----------
+  const listas = {};
+  const incrustar = n => {
+    if (listas[n] || !window.scastie) return;
+    listas[n] = true;
+    try { scastie.Embedded('#code-' + n, {theme: 'light', targetType: 'scala3', scalaVersion: '3.3.4'}); }
+    catch (err) { listas[n] = false; }
+  };
+
+  // ---------- Tablero de sospechosos ----------
+  const CLAVE = 'csi-novena-descartados';
+  let fuera = new Set();
+  try { fuera = new Set(JSON.parse(localStorage.getItem(CLAVE) || '[]')); } catch {}
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify([...fuera])); } catch {} };
+  const tablero = document.getElementById('tablero');
+  const pintarTablero = () => {
+    tablero.innerHTML = elenco.map(p => `
+      <button class="mini ${fuera.has(p.id) ? 'out' : ''}" data-id="${p.id}" title="${esc(p.nombre)}" aria-pressed="${fuera.has(p.id)}">${fig(p)}<span class="x">✕</span></button>`).join('');
+  };
+  tablero.addEventListener('click', e => {
+    const b = e.target.closest('.mini'); if (!b) return;
+    const id = b.dataset.id;
+    fuera.has(id) ? fuera.delete(id) : fuera.add(id);
+    guardar(); pintarTablero();
+  });
+  document.getElementById('reset').addEventListener('click', () => {
+    fuera.clear(); guardar(); pintarTablero();
+    document.getElementById('veredicto').classList.remove('on');
+  });
+  pintarTablero();
+
+  // ---------- Acusación ----------
+  let elegido = null;
+  const acusados = document.getElementById('acusados');
+  const btnAcusar = document.getElementById('acusar');
+  acusados.innerHTML = elenco.map(p => `<button class="acusado" data-id="${p.id}">${fig(p)}<b>${esc(p.nombre)}</b></button>`).join('');
+  acusados.addEventListener('click', e => {
+    const b = e.target.closest('.acusado'); if (!b) return;
+    elegido = b.dataset.id;
+    acusados.querySelectorAll('.acusado').forEach(x => x.classList.toggle('sel', x === b));
+    btnAcusar.disabled = false;
+  });
+  btnAcusar.addEventListener('click', () => {
+    if (!elegido) return;
+    const v = document.getElementById('veredicto');
+    if (elegido === 'abuela') {
+      v.innerHTML = `<div class="figs">${fig(porId.abuela)}${fig(porId.firulais)}</div>
+        <div><h3>🎉 ¡Fue la abuela!</h3>
+        <p>Los buñuelos se le reventaron en el aceite. A ella, la de los buñuelos famosos del barrio.</p>
+        <p>A las 8:14 fue a "ver el aceite" (la estufa llevaba apagada desde las 7) y encontró la bandeja destapada: alguien ya los había visto. Del pánico, los echó todos en el plato de Firulais, dobló el limpión y a las 8:30 "descubrió" el robo.</p>
+        <p>Firulais: 22 buñuelos, cero remordimientos. ¿Y los otros dos? Valentina y Don Ramiro 👀</p>
+        <p class="moraleja">La foto original nunca cambió: los datos inmutables no mienten. Las abuelas, a veces sí.</p></div>`;
+    } else {
+      const p = porId[elegido];
+      v.innerHTML = `<div class="figs">${fig(p)}</div>
+        <div><h3>❌ No fue ${esc(p.nombre.replace(/^(La|El) /, m => m.toLowerCase()))}</h3>
+        <p>${esc(p.fallo)}</p>
+        <p class="moraleja">Revisa tus pistas y vuelve a intentarlo.</p></div>`;
+    }
+    v.classList.add('on');
+    v.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  });
+
+  // ---------- Navegación por hash ----------
+  const vistas = ['inicio', 'pista-1', 'pista-2', 'pista-3', 'pista-4', 'pista-5', 'acusar'];
+  const mostrar = () => {
+    const h = location.hash.slice(1);
+    const actual = vistas.includes(h) ? h : 'inicio';
+    for (const v of vistas) document.getElementById('v-' + v).classList.toggle('on', v === actual);
+    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + actual));
+    window.scrollTo(0, 0);
+    const m = actual.match(/^pista-(\d)$/);
+    if (m) requestAnimationFrame(() => incrustar(m[1]));
+  };
+  window.addEventListener('hashchange', mostrar);
+  mostrar();
+
+  // ---------- Cronómetro (para proyectar) ----------
+  const reloj = document.getElementById('reloj');
+  const TOTAL = 10 * 60;
+  let resta = TOTAL, timer = null;
+  const pintarReloj = () => {
+    const m = Math.floor(resta / 60), s = String(resta % 60).padStart(2, '0');
+    reloj.textContent = `⏱ ${m}:${s}`;
+    reloj.classList.toggle('fin', resta === 0);
+  };
+  reloj.addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = null; reloj.classList.remove('corriendo'); return; }
+    if (resta === 0) resta = TOTAL;
+    reloj.classList.add('corriendo');
+    timer = setInterval(() => {
+      resta = Math.max(0, resta - 1); pintarReloj();
+      if (resta === 0) { clearInterval(timer); timer = null; reloj.classList.remove('corriendo'); }
+    }, 1000);
+  });
+  reloj.addEventListener('dblclick', () => {
+    clearInterval(timer); timer = null; resta = TOTAL; reloj.classList.remove('corriendo'); pintarReloj();
+  });
+}
+</script>
+</body>
+</html>
