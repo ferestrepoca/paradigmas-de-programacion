@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 540" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#15142B"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="540" fill="#F2F3F7"/>
+
+  <!-- around envuelve todo -->
+  <rect x="24" y="24" width="1352" height="492" rx="28" fill="none" stroke="#F2A900" stroke-width="5" stroke-dasharray="18 12"/>
+  <text x="60" y="78" fill="#7A5B00" font-size="32" font-weight="700" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">around()</text>
+  <text x="240" y="77" fill="#5C5E79" font-size="26">va en lugar del join point; con proceed() decide si se ejecuta</text>
+
+  <!-- entrada y before -->
+  <line x1="70" y1="290" x2="196" y2="290" stroke="#15142B" stroke-width="6" marker-end="url(#flecha)"/>
+  <circle cx="226" cy="290" r="22" fill="#F2A900" stroke="#F2F3F7" stroke-width="6"/>
+  <text x="226" y="236" fill="#15142B" font-size="28" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">before()</text>
+  <text x="226" y="346" fill="#5C5E79" font-size="22" text-anchor="middle">antes</text>
+  <line x1="252" y1="290" x2="330" y2="290" stroke="#15142B" stroke-width="6" marker-end="url(#flecha)"/>
+
+  <!-- join point -->
+  <rect x="340" y="235" width="300" height="110" rx="16" fill="#15142B"/>
+  <text x="490" y="283" fill="#FFFFFF" font-size="32" font-weight="700" text-anchor="middle">join point</text>
+  <text x="490" y="320" fill="#C9CBE0" font-size="24" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">retirar(…)</text>
+
+  <!-- dos salidas -->
+  <path d="M640 290 C 720 290, 720 170, 800 170 L 830 170" fill="none" stroke="#15142B" stroke-width="6" marker-end="url(#flecha)"/>
+  <path d="M640 290 C 720 290, 720 410, 800 410 L 830 410" fill="none" stroke="#E5484D" stroke-width="6" marker-end="url(#flecha)"/>
+  <text x="700" y="160" fill="#5C5E79" font-size="22" text-anchor="middle">normal</text>
+  <text x="700" y="438" fill="#B3262B" font-size="22" text-anchor="middle">excepción</text>
+
+  <rect x="840" y="135" width="300" height="70" rx="14" fill="#F2A900"/>
+  <text x="990" y="180" fill="#15142B" font-size="27" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">after() returning</text>
+  <text x="990" y="236" fill="#5C5E79" font-size="22" text-anchor="middle">puede capturar el valor retornado</text>
+
+  <rect x="840" y="375" width="300" height="70" rx="14" fill="#F2A900"/>
+  <text x="990" y="420" fill="#15142B" font-size="27" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">after() throwing</text>
+  <text x="990" y="476" fill="#5C5E79" font-size="22" text-anchor="middle">puede capturar la excepción</text>
+
+  <!-- after: en cualquier caso -->
+  <path d="M1140 170 C 1190 170, 1190 290, 1222 290" fill="none" stroke="#15142B" stroke-width="6" marker-end="url(#flecha)"/>
+  <path d="M1140 410 C 1190 410, 1190 290, 1222 290" fill="none" stroke="#E5484D" stroke-width="6" marker-end="url(#flecha)"/>
+  <rect x="1230" y="255" width="120" height="70" rx="14" fill="#F2A900"/>
+  <text x="1290" y="300" fill="#15142B" font-size="27" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">after()</text>
+  <text x="1290" y="356" fill="#5C5E79" font-size="22" text-anchor="middle">siempre,</text>
+  <text x="1290" y="384" fill="#5C5E79" font-size="22" text-anchor="middle">como finally</text>
+</svg>

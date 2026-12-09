@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#15142B"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="500" fill="#F2F3F7"/>
+
+  <!-- Main -->
+  <rect x="40" y="40" width="470" height="280" rx="18" fill="#FFFFFF" stroke="#15142B" stroke-width="4"/>
+  <text x="66" y="86" fill="#15142B" font-size="30" font-weight="700">Main.main()</text>
+  <line x1="40" y1="108" x2="510" y2="108" stroke="#D9DBE7" stroke-width="3"/>
+  <rect x="52" y="234" width="446" height="48" rx="8" fill="#FCE3A0"/>
+  <g font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" fill="#15142B">
+    <text x="70" y="160">Cuenta c = new Cuenta();</text>
+    <text x="70" y="210">c.depositar(100);</text>
+    <text x="70" y="267" font-weight="700">c.retirar(30);</text>
+  </g>
+  <rect x="384" y="240" width="104" height="36" rx="18" fill="#F2A900"/>
+  <text x="436" y="266" fill="#15142B" font-size="22" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">call</text>
+
+  <!-- Cuenta -->
+  <rect x="690" y="40" width="470" height="280" rx="18" fill="#FFFFFF" stroke="#15142B" stroke-width="4"/>
+  <text x="716" y="86" fill="#15142B" font-size="30" font-weight="700">Cuenta.retirar(double)</text>
+  <line x1="690" y1="108" x2="1160" y2="108" stroke="#D9DBE7" stroke-width="3"/>
+  <rect x="702" y="128" width="446" height="48" rx="8" fill="#FCE3A0"/>
+  <g font-family="JetBrains Mono, ui-monospace, Menlo, monospace" font-size="26" fill="#15142B">
+    <text x="720" y="161" font-weight="700">if (monto &gt; saldo)</text>
+    <text x="752" y="214">throw …;</text>
+    <text x="720" y="264">saldo -= monto;</text>
+  </g>
+  <rect x="1000" y="134" width="140" height="36" rx="18" fill="#F2A900"/>
+  <text x="1070" y="160" fill="#15142B" font-size="22" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, ui-monospace, Menlo, monospace">execution</text>
+
+  <!-- La llamada -->
+  <path d="M494 258 C 600 258, 580 152, 684 152" fill="none" stroke="#15142B" stroke-width="5" marker-end="url(#flecha)"/>
+  <text x="600" y="246" fill="#5C5E79" font-size="22" text-anchor="middle">llama</text>
+
+  <!-- Explicación -->
+  <g text-anchor="middle" font-size="27">
+    <text x="275" y="380" fill="#15142B" font-weight="700">En el código que llama (Main)</text>
+    <text x="275" y="420" fill="#5C5E79">sabe quién hace la llamada</text>
+    <text x="925" y="380" fill="#15142B" font-weight="700">Dentro del método (Cuenta)</text>
+    <text x="925" y="420" fill="#5C5E79">da igual desde dónde lo llamen</text>
+  </g>
+  <text x="600" y="478" fill="#5C5E79" font-size="22" text-anchor="middle">El momento es casi el mismo: lo que cambia es el lugar</text>
+</svg>
