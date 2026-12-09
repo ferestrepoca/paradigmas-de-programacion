@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 600" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+  <rect width="1280" height="600" fill="#F2F3F7"/>
+
+  <rect x="52" y="52" width="546" height="370" rx="22" fill="#fff" stroke="#D8D9E2" stroke-width="3"/>
+  <text x="88" y="104" fill="#5C5E79" font-size="24" font-weight="700" letter-spacing="2">1 · ¿DÓNDE INTERVIENE?</text>
+  <text x="88" y="164" fill="#15142B" font-size="42" font-weight="700" font-family="JetBrains Mono, monospace">pointcut</text>
+  <text x="88" y="207" fill="#5C5E79" font-size="25">Elige los puntos del programa</text>
+
+  <rect x="82" y="250" width="136" height="64" rx="14" fill="#F7F8FB" stroke="#D8D9E2" stroke-width="2"/>
+  <text x="150" y="290" fill="#5C5E79" font-size="24" text-anchor="middle" font-family="JetBrains Mono, monospace">crear()</text>
+  <rect x="231" y="242" width="196" height="80" rx="16" fill="#FFF6D8" stroke="#F2A900" stroke-width="4"/>
+  <text x="329" y="290" fill="#15142B" font-size="25" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">App.main()</text>
+  <rect x="440" y="250" width="136" height="64" rx="14" fill="#F7F8FB" stroke="#D8D9E2" stroke-width="2"/>
+  <text x="508" y="290" fill="#5C5E79" font-size="24" text-anchor="middle" font-family="JetBrains Mono, monospace">cobrar()</text>
+  <path d="M88 350H562" stroke="#D8D9E2" stroke-width="4" stroke-linecap="round"/>
+  <text x="325" y="391" fill="#7A5B00" font-size="23" font-weight="700" text-anchor="middle">Solo el punto elegido recibe la regla</text>
+
+  <rect x="682" y="52" width="546" height="370" rx="22" fill="#fff" stroke="#D8D9E2" stroke-width="3"/>
+  <text x="718" y="104" fill="#7A5B00" font-size="24" font-weight="700" letter-spacing="2">2 · ¿QUÉ HACE Y CUÁNDO?</text>
+  <text x="718" y="164" fill="#15142B" font-size="42" font-weight="700" font-family="JetBrains Mono, monospace">advice</text>
+  <text x="718" y="207" fill="#5C5E79" font-size="25">Define la acción y su momento</text>
+
+  <rect x="718" y="250" width="132" height="64" rx="14" fill="#FFF6D8"/>
+  <text x="784" y="290" fill="#7A5B00" font-size="27" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">before</text>
+  <path d="M862 282H913" stroke="#F2A900" stroke-width="5" stroke-linecap="round"/>
+  <path d="m904 272 12 10-12 10" fill="none" stroke="#F2A900" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="928" y="242" width="260" height="80" rx="16" fill="#15142B"/>
+  <text x="1058" y="275" fill="#D6D6E8" font-size="22" text-anchor="middle">imprime el saludo</text>
+  <text x="1058" y="304" fill="#53D6A0" font-size="22" text-anchor="middle" font-family="JetBrains Mono, monospace">Hola desde AspectJ</text>
+  <text x="953" y="373" fill="#5C5E79" font-size="23" text-anchor="middle">antes de que empiece <tspan font-family="JetBrains Mono, monospace" fill="#15142B">App.main()</tspan></text>
+
+  <circle cx="640" cy="237" r="34" fill="#F2A900"/>
+  <text x="640" y="250" fill="#15142B" font-size="42" font-weight="700" text-anchor="middle">+</text>
+
+  <rect x="72" y="462" width="1136" height="75" rx="18" fill="#FFF6D8"/>
+  <text x="640" y="503" fill="#15142B" font-size="27" font-weight="700" text-anchor="middle">AspectJ conecta la selección con la acción</text>
+</svg>

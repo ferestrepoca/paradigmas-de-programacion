@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+  <rect width="960" height="440" fill="#F2F3F7"/>
+  <g stroke="#15142B" stroke-width="6" stroke-linecap="round">
+    <line x1="180" y1="70" x2="180" y2="380"/>
+    <line x1="380" y1="70" x2="380" y2="380"/>
+    <line x1="580" y1="70" x2="580" y2="380"/>
+    <line x1="780" y1="70" x2="780" y2="380"/>
+  </g>
+  <g fill="#15142B" font-size="30" font-weight="700" text-anchor="middle">
+    <text x="180" y="48">Pedidos</text>
+    <text x="380" y="48">Pagos</text>
+    <text x="580" y="48">Clientes</text>
+    <text x="780" y="48">Cuentas</text>
+  </g>
+  <line x1="90" y1="240" x2="870" y2="240" stroke="#F2A900" stroke-width="16" stroke-linecap="round"/>
+  <g fill="#F2A900" stroke="#F2F3F7" stroke-width="6">
+    <circle cx="180" cy="240" r="20"/>
+    <circle cx="380" cy="240" r="20"/>
+    <circle cx="580" cy="240" r="20"/>
+    <circle cx="780" cy="240" r="20"/>
+  </g>
+  <text x="480" y="300" fill="#7A5B00" font-size="28" font-weight="700" text-anchor="middle">Bitácora</text>
+  <text x="480" y="420" fill="#5C5E79" font-size="24" text-anchor="middle">El aspecto actúa en varias clases sin que estas tengan que llamarlo</text>
+</svg>

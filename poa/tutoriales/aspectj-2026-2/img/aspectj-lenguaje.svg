@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" font-family="Atkinson Hyperlegible, system-ui, sans-serif">
+  <defs>
+    <marker id="flecha" markerWidth="12" markerHeight="12" refX="2" refY="6" orient="auto">
+      <path d="M12 0 0 6l12 6z" fill="#F2A900"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="560" fill="#F2F3F7"/>
+
+  <rect x="40" y="70" width="490" height="410" rx="20" fill="#fff" stroke="#D8D9E2" stroke-width="3"/>
+  <text x="75" y="118" fill="#5C5E79" font-size="24" font-weight="700" letter-spacing="2">CLASES JAVA (.java)</text>
+
+  <rect x="70" y="150" width="430" height="115" rx="14" fill="#F7F8FB" stroke="#C9CAD6" stroke-width="2"/>
+  <text x="100" y="195" fill="#15142B" font-size="30" font-weight="700">Pedidos</text>
+  <text x="100" y="238" fill="#15142B" font-size="27" font-family="JetBrains Mono, monospace">void crear() { ... }</text>
+
+  <rect x="70" y="295" width="430" height="115" rx="14" fill="#F7F8FB" stroke="#C9CAD6" stroke-width="2"/>
+  <text x="100" y="340" fill="#15142B" font-size="30" font-weight="700">Pagos</text>
+  <text x="100" y="383" fill="#15142B" font-size="27" font-family="JetBrains Mono, monospace">void cobrar() { ... }</text>
+
+  <rect x="670" y="70" width="490" height="410" rx="20" fill="#fff" stroke="#F2A900" stroke-width="4"/>
+  <text x="705" y="118" fill="#7A5B00" font-size="24" font-weight="700" letter-spacing="2">ASPECTJ (.aj)</text>
+  <text x="705" y="175" fill="#15142B" font-size="30" font-weight="700">RegistrarEnBitacora</text>
+
+  <rect x="705" y="205" width="420" height="95" rx="12" fill="#FFF6D8"/>
+  <text x="730" y="244" fill="#15142B" font-size="25">Selecciona los métodos</text>
+  <text x="730" y="280" fill="#15142B" font-size="24" font-family="JetBrains Mono, monospace">crear() y cobrar()</text>
+
+  <text x="705" y="350" fill="#5C5E79" font-size="24">Antes de cada uno, ejecuta:</text>
+  <rect x="705" y="370" width="420" height="66" rx="12" fill="#F2A900"/>
+  <text x="915" y="413" fill="#15142B" font-size="25" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">Bitacora.anotar(...)</text>
+
+  <path d="M670 250H535" fill="none" stroke="#F2A900" stroke-width="6" marker-end="url(#flecha)"/>
+  <path d="M670 280C610 280 590 350 535 350" fill="none" stroke="#F2A900" stroke-width="6" marker-end="url(#flecha)"/>
+  <text x="600" y="225" fill="#7A5B00" font-size="21" font-weight="700" text-anchor="middle">elige</text>
+
+  <text x="600" y="525" fill="#15142B" font-size="25" font-weight="700" text-anchor="middle">La regla vive en el aspecto; las clases Java conservan su propio trabajo.</text>
+</svg>
