@@ -169,6 +169,29 @@
             mas de una solución, Prolog hace un barrido para encontrar soluciones distintas. El propio sistema
             es el que deduce las respuestas a las preguntas que se le plantean, dichas respuestas las deduce
             del conocimiento obtenido por el conjunto de reglas dadas.</p>
+          <h3 id="prolog-parentesco">Probar una relación de parentesco</h3>
+          <p>Este ejemplo amplía la regla de la <a href="docs/2026-2.pdf#page=25">presentación 2026-2</a>
+            con un segundo hecho. En este modelo, dos personas son hermanas si tienen el mismo padre y
+            son distintas.</p>
+          <pre><code>padre(luis, ana).
+padre(luis, pedro).
+
+hermano(X, Y) :-
+    padre(Z, X),
+    padre(Z, Y),
+    X \= Y.</code></pre>
+          <p>Las dos metas <code>padre/2</code> comparten la variable <code>Z</code>. Una vez ligadas
+            <code>X</code> e <code>Y</code> a nombres concretos, <code>\=</code> comprueba que los nombres
+            no puedan unificarse. En este ejemplo conviene dejar esa prueba al final, cuando ambos nombres
+            ya son conocidos.</p>
+          <p>Guarda el programa como <code>parentesco.pl</code> y cárgalo con <code>swipl parentesco.pl</code>.
+            En la consola, usa <code>;</code> para pedir otra respuesta.</p>
+          <pre><code>?- findall(par(X, Y), hermano(X, Y), Pares).
+Pares = [par(ana, pedro), par(pedro, ana)].</code></pre>
+          <p>La consulta reúne todos los resultados en una lista. Los dos pares representan la misma relación
+            en sentidos opuestos. También puedes probar <code>hermano(ana, Quien)</code> para buscar solo a
+            quienes cumplen la regla con Ana. Consulta el <a href="proglogica.html#ancestros">ejemplo de ancestros</a>
+            para ver cómo se extiende una relación a varias generaciones.</p>
           <p style=" display: flex; justify-content: center;"><img src="img/prologhw.PNG"
               style="width: 90%; max-width: 600px;"></p>
           <ul>
