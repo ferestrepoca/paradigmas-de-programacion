@@ -796,26 +796,79 @@
         <div class="text_cell_render border-box-sizing rendered_html">
           <h2 class="title"><strong>Flujo básico de trabajo</strong></h2>
           <p>
-            La programación lógica se organiza como un flujo simple y declarativo: se define el conocimiento,
-            se consulta y el sistema infiere soluciones.
+            Un programa lógico representa un problema mediante hechos y reglas. Una consulta plantea una meta
+            y el motor de inferencia intenta demostrarla. Si la meta contiene variables, cada demostración
+            puede producir valores para ellas. En Prolog se puede pedir otra respuesta para explorar alternativas.
           </p>
           <ol>
             <li><strong>Definir hechos, reglas y predicados</strong> para construir la base de conocimientos.</li>
             <li><strong>Plantear consultas</strong> (metas) sobre ese conocimiento.</li>
             <li><strong>Obtener soluciones</strong> mediante inferencia lógica y backtracking.</li>
           </ol>
-          <p>Ejemplo mínimo en Prolog:</p>
-          <pre>
-% Hechos
-padre(charles, william).
-padre(william, george).
+          <h3 id="ancestros">Prolog y la búsqueda de ancestros</h3>
+          <p>Cada hecho <code>progenitor/2</code> representa un vínculo directo. La primera regla de
+            <code>ancestro/2</code> cubre ese vínculo. La segunda sigue un vínculo y vuelve a preguntar
+            por el resto de la cadena.</p>
+          <pre><code>progenitor(luis, ana).
+progenitor(ana, pedro).
+progenitor(pedro, sofia).
 
-% Regla
-abuelo(X, Y) :- padre(X, Z), padre(Z, Y).
+ancestro(X, Y) :- progenitor(X, Y).
+ancestro(X, Y) :- progenitor(X, Z), ancestro(Z, Y).</code></pre>
+          <p>Después de cargar el código, escribe esta consulta en la consola de Prolog.</p>
+          <pre><code>?- ancestro(luis, Quien).
+Quien = ana ;
+Quien = pedro ;
+Quien = sofia ;
+false.</code></pre>
+          <ol>
+            <li><strong>Unificación.</strong> La consulta coincide con la cabeza de la primera regla y deja como
+              meta <code>progenitor(luis, Quien)</code>. El primer hecho liga <code>Quien</code> con <code>ana</code>.</li>
+            <li><strong>Resolución.</strong> Al intentar la segunda regla, el primer hecho permite ligar
+              <code>Z</code> con <code>ana</code>. La meta pendiente pasa a ser <code>ancestro(ana, Quien)</code>.
+              Repetir el proceso permite llegar a Pedro y luego a Sofía.</li>
+            <li><strong>Retroceso.</strong> Cada <code>;</code> pide otra solución. Prolog vuelve a un punto
+              de elección, deshace las ligaduras de la rama anterior y prueba una alternativa. El
+              <code>false</code> final indica que ya agotó las alternativas.</li>
+          </ol>
+          <p>En Prolog, el orden de las cláusulas y de las metas puede cambiar el orden de las respuestas
+            y si la búsqueda termina. Este ejemplo usa una cadena sin ciclos. Si los datos contienen un ciclo,
+            la regla recursiva podría recorrerlo indefinidamente.</p>
+          <p>En la <a href="lenguaje.html#prolog-parentesco">sección de Prolog</a> puedes practicar con una regla
+            que une dos hechos y devuelve pares de personas.</p>
 
-% Consulta
-?- abuelo(charles, george).
-          </pre>
+          <h3 id="fibonacci-mercury">Mercury y el cálculo de Fibonacci</h3>
+          <p>En Mercury el compilador comprueba los tipos, los modos y el determinismo. La declaración de
+            <code>fib/2</code> indica que recibe un entero conocido (<code>in</code>) y produce un entero
+            (<code>out</code>). <code>det</code> indica que, si la llamada termina normalmente, tiene
+            exactamente una solución. Este modo permite calcular el resultado a partir de la posición.</p>
+          <pre><code>:- module fibonacci.
+:- interface.
+:- import_module io.
+
+:- pred main(io::di, io::uo) is det.
+
+:- implementation.
+:- import_module int.
+
+:- pred fib(int::in, int::out) is det.
+
+fib(N, F) :-
+    ( if N =&lt; 2 then
+        F = 1
+    else
+        fib(N - 1, A),
+        fib(N - 2, B),
+        F = A + B
+    ).
+
+main(!IO) :-
+    fib(7, F),
+    io.write_int(F, !IO),
+    io.nl(!IO).</code></pre>
+          <p>Para posiciones desde 1, las dos primeras valen 1 y cada posición siguiente suma las dos
+            anteriores. Guarda el módulo como <code>fibonacci.m</code> y compílalo con
+            <code>mmc --make fibonacci</code>. Al ejecutar el programa, la salida esperada es <code>13</code>.</p>
         </div>
       </div>
     </section>
@@ -867,6 +920,19 @@ abuelo(X, Y) :- padre(X, Z), padre(Z, Y).
 
       </div>
     </section><!-- #about -->
+
+    <section id="referencias" style="margin-top:50px; margin-bottom:50px;">
+      <div class="container">
+        <div class="text_cell_render border-box-sizing rendered_html">
+          <h2 class="title"><strong>Referencias</strong></h2>
+          <ul>
+            <li><a href="docs/2026-2.pdf">Presentación del periodo 2026-2</a>, diapositivas 18–20, 25 y 27.</li>
+            <li>SWI-Prolog. <a href="https://www.swi-prolog.org/pldoc/man?section=quickstart">Guía de inicio</a>, con ejemplos de carga de programas y consultas.</li>
+            <li>The Mercury Project. <a href="https://mercurylang.org/information/doc-release/mercury_ref/">Manual de referencia de Mercury</a>, capítulos sobre modos y determinismo.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
 
   </main>
 
